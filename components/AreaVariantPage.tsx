@@ -265,6 +265,33 @@ export default async function AreaVariantPage({ code, variant }: Props) {
       {!fetchFailed && hotels.length === 0 && (
         <div className="bg-surface border border-line rounded-2xl p-8 text-center text-sub font-body text-sm mb-8">
           {variant.emptyMessage}
+          {/* 2026-11-15: SNS部の指摘(福井・滋賀でbudget該当0件になる日がある)を受け、
+              空室0件時に離脱させないための代替導線を追加。既存の「他の探し方」
+              「近隣都道府県」セクションはページ下部にしかなく、空室0件に気づいた
+              その場では見えにくかった。neighbors・pref等は既存の計算結果を再利用する
+              だけで追加のAPI呼び出しは発生しない(表示するのはリンクのみで、
+              リンク先の在庫数は未確認のため「件数」等は書かず架空の情報を作らない)。 */}
+          {(neighbors.length > 0 || variant.key !== "onsen") && (
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              {neighbors.map((n) => (
+                <Link
+                  key={n.middleClassCode}
+                  href={`/areas/${n.middleClassCode}${variant.pathSuffix}`}
+                  className="pill-button pill-button-inactive text-xs"
+                >
+                  {n.name}で探す
+                </Link>
+              ))}
+              {variant.key !== "onsen" && (
+                <Link
+                  href={`/areas/${pref.middleClassCode}/onsen`}
+                  className="pill-button pill-button-inactive text-xs"
+                >
+                  {pref.name}の温泉宿を探す
+                </Link>
+              )}
+            </div>
+          )}
           {agodaLink && <div className="mt-4 -mx-8 -mb-8 text-left">{agodaLink}</div>}
         </div>
       )}
