@@ -47,6 +47,13 @@ export const metadata: Metadata = {
     description:
       "12月30日〜1月1日の年末年始、新潟・石川・岐阜・兵庫・愛媛・大分で今空いているホテルを価格順に一覧表示。",
   },
+  // openGraphのみだとX(旧Twitter)共有時にlayout.tsxのtwitter(トップページ固定文言)が
+  // 出てしまう不具合(2026-11-29、エリアページ側で発見)のため明示指定。
+  twitter: {
+    title: "年末年始 空室ホテル特集 | どこいく",
+    description:
+      "12月30日〜1月1日の年末年始、新潟・石川・岐阜・兵庫・愛媛・大分で今空いているホテルを価格順に一覧表示。",
+  },
 };
 
 type AreaSection = {

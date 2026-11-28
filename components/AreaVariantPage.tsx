@@ -33,6 +33,11 @@ export function buildAreaMetadata(code: string, variant: AreaVariant): Metadata 
     description,
     alternates: { canonical: `/areas/${pref.middleClassCode}${variant.pathSuffix}` },
     openGraph: { title, description },
+    // openGraphだけでなくtwitterも明示しないと、Next.jsのmetadata継承で
+    // ルートlayout.tsxのtwitter(トップページ固定文言)がそのまま使われてしまい、
+    // X(旧Twitter)でこのページのURLを共有した際にカードのタイトル・説明文が
+    // 全ページ共通の汎用文言になってしまう不具合があった(2026-11-29発見)。
+    twitter: { title, description },
   };
 }
 
