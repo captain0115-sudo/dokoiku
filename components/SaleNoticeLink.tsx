@@ -5,7 +5,7 @@ import { sendGAEvent } from "@next/third-parties/google";
 
 // 期限の判定はブラウザで行う(静的生成やISRのHTMLが古いまま残っても、
 // 終了したセールが表示され続けないようにするため)。サーバーのHTMLには
-// 出力しないので、巡回プログラムがアフィリエイトリンクをたどることもない。
+// <a>要素を出力しない(URL文字列はページのデータ部分に含まれる)。
 export default function SaleNoticeLink({
   href,
   name,
