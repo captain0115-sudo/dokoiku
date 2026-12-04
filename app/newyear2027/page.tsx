@@ -4,6 +4,8 @@ import Logo from "@/components/Logo";
 import HotelCard from "@/components/HotelCard";
 import NewyearAreaRetry from "@/components/NewyearAreaRetry";
 import ShareButtons from "@/components/ShareButtons";
+import AgodaCompareLink from "@/components/AgodaCompareLink";
+import { buildAgodaCompareUrl } from "@/lib/agoda";
 import { findPrefecture, type Prefecture } from "@/lib/prefectures";
 import { searchVacantHotelsByArea, type HotelResult } from "@/lib/rakuten";
 import { runWithConcurrencyLimit } from "@/lib/concurrency";
@@ -217,7 +219,25 @@ export default async function Newyear2027Page() {
         />
       </div>
 
-      {sections.map(({ pref, hotels, fetchFailed }) => (
+      {sections.map(({ pref, hotels, fetchFailed }) => {
+        // エリアページと同じアゴダ比較リンク(PR)。楽天の空室取得に失敗した
+        // エリアや0件のエリアでも、同じ日程で他社を確認できるように出す。
+        const agodaUrl = buildAgodaCompareUrl({
+          middleClassCode: pref.middleClassCode,
+          checkinDate: CHECKIN_DATE,
+          nights,
+          adults: 1,
+        });
+        const agodaLink = agodaUrl ? (
+          <AgodaCompareLink
+            href={agodaUrl}
+            areaName={pref.name}
+            cityName={pref.capital.replace(/市$/, "")}
+            position="bottom"
+          />
+        ) : null;
+
+        return (
         <section key={pref.middleClassCode} className="mb-10">
           <div className="flex items-center justify-between gap-3 mb-3">
             <h2 className="font-display font-bold text-ink text-lg">
@@ -260,10 +280,18 @@ export default async function Newyear2027Page() {
                   />
                 ))}
               </div>
+              {agodaLink}
+            </div>
+          )}
+
+          {hotels.length === 0 && agodaLink && (
+            <div className="mt-3 border border-line rounded-xl overflow-hidden">
+              {agodaLink}
             </div>
           )}
         </section>
-      ))}
+        );
+      })}
 
       <section>
         <h2 className="font-display font-bold text-ink text-base mb-4">
