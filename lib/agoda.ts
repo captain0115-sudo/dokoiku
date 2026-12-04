@@ -29,12 +29,17 @@ const AGODA_CITY_IDS: Record<string, number> = {
 };
 
 export function buildAgodaCompareUrl(params: {
-  middleClassCode: string;
+  /** 都道府県の代表都市を使う場合に指定 */
+  middleClassCode?: string;
+  /** 温泉地など、都市IDを直接指定する場合(こちらが優先) */
+  cityId?: number;
   checkinDate: string; // YYYY-MM-DD
   nights: number;
   adults: number;
 }): string | null {
-  const cityId = AGODA_CITY_IDS[params.middleClassCode];
+  const cityId =
+    params.cityId ??
+    (params.middleClassCode ? AGODA_CITY_IDS[params.middleClassCode] : undefined);
   if (!cityId) return null;
   const target = new URL("https://www.agoda.com/ja-jp/search");
   target.searchParams.set("city", String(cityId));

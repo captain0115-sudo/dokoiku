@@ -4,6 +4,7 @@ import Logo from "@/components/Logo";
 import HomeSearch from "@/components/HomeSearch";
 import { thisWeekendRange, tomorrowRange } from "@/lib/dates";
 import { REGION_LABELS, prefecturesInRegion, type RegionKey } from "@/lib/prefectures";
+import { ONSEN_AREAS } from "@/lib/onsenAreas";
 
 // SEO監査(2026-08-28)で判明: フッターは47都道府県の「通常(週末)」ページのみにリンクしており、
 // 温泉宿限定(onsen)・今夜泊まれる宿(tonight)・1万円以下(budget)の3バリエーション(計141ページ)は
@@ -205,6 +206,27 @@ export default function Home() {
             ))}
           </div>
         </details>
+      </section>
+
+      {/* 温泉地ページ(2026-12-04追加)。県別ページは県庁所在地の周辺しか調べないため */}
+      <section className="mt-10">
+        <h2 className="font-display font-bold text-ink text-base mb-2">
+          温泉地からすぐ探す
+        </h2>
+        <p className="text-sub text-xs font-body leading-relaxed mb-3">
+          今週末に空室のある温泉宿を、大人2名の料金が安い順に確認できます。
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {ONSEN_AREAS.map((a) => (
+            <Link
+              key={a.slug}
+              href={`/onsen/${a.slug}`}
+              className="pill-button pill-button-inactive text-xs"
+            >
+              {a.name}
+            </Link>
+          ))}
+        </div>
       </section>
 
       {/* SEO監査(2026-08-13)で指摘: H2見出しが一切なくサービス説明が薄いとのことで追加。

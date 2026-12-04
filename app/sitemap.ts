@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { PREFECTURES } from "@/lib/prefectures";
 import { AREA_VARIANT_LIST } from "@/lib/areaVariants";
+import { ONSEN_AREAS } from "@/lib/onsenAreas";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dokoiku.tokyo";
@@ -46,6 +47,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly",
       priority: 0.3,
     },
+    // 温泉地ページ(2026-12-04追加)
+    {
+      url: `${baseUrl}/onsen`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.6,
+    },
+    ...ONSEN_AREAS.map((area) => ({
+      url: `${baseUrl}/onsen/${area.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    })),
     ...areaPages,
   ];
 }

@@ -1,6 +1,7 @@
 import type { SearchFilters } from "./rakuten";
 import { thisWeekendRange, tonightRange, type DateRange } from "./dates";
 import { searchCenterName, type Prefecture } from "./prefectures";
+import { onsenAreasInPrefecture } from "./onsenAreas";
 
 /**
  * 都道府県ページのバリエーション定義。
@@ -110,7 +111,13 @@ export const AREA_VARIANTS: Record<AreaVariantKey, AreaVariant> = {
     buildFaq: (pref) => [
       {
         q: `${pref.name}内の離れた温泉地の宿も表示されますか?`,
-        a: `表示されません。このページの対象は${searchCenterName(pref)}の中心部から半径3km以内の温泉宿です。${pref.name}内の離れた温泉地の宿を探す場合は、予約サイトで温泉地名を指定してご確認ください。`,
+        a: `表示されません。このページの対象は${searchCenterName(pref)}の中心部から半径3km以内の温泉宿です。${
+          onsenAreasInPrefecture(pref.middleClassCode).length > 0
+            ? `${onsenAreasInPrefecture(pref.middleClassCode)
+                .map((a) => a.name)
+                .join("・")}は、このページ上部のリンクから温泉地ごとのページをご覧ください。その他の温泉地は、予約サイトで温泉地名を指定してご確認ください。`
+            : `${pref.name}内の離れた温泉地の宿を探す場合は、予約サイトで温泉地名を指定してご確認ください。`
+        }`,
       },
     ],
   },

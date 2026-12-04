@@ -100,6 +100,8 @@ export type AreaSearchParams = {
   filters?: SearchFilters;
   /** 料金の並び順。省略時は安い順 */
   order?: PriceOrder;
+  /** 検索半径(km)。省略時はAPI上限の3.0 */
+  searchRadiusKm?: number;
 };
 
 export type PriceOrder = "asc" | "desc";
@@ -133,7 +135,7 @@ export async function searchVacantHotelsByAreaWithTotal(
     {
       latitude: String(params.areaLat),
       longitude: String(params.areaLng),
-      searchRadius: "3",
+      searchRadius: String(clampSearchRadius(params.searchRadiusKm ?? 3)),
       datumType: "1",
     },
     params.checkinDate,

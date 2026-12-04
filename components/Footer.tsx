@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { REGION_LABELS, prefecturesInRegion, type RegionKey } from "@/lib/prefectures";
+import { ONSEN_AREAS } from "@/lib/onsenAreas";
 
 // 全都道府県への内部リンクをフッターに設置する(全ページ共通)。
 // 以前は東京・大阪・北海道・福岡・沖縄の5県のみで、残り42県はサイトマップ経由でしか
@@ -36,6 +37,25 @@ export default function Footer() {
           >
             成人の日3連休(1/9〜1/11)空室ホテル特集
           </Link>
+        </div>
+
+        <div>
+          <p className="text-sub text-xs font-mono mb-2">
+            <Link href="/onsen" className="underline hover:text-ink">
+              温泉地から探す
+            </Link>
+          </p>
+          <div className="flex flex-wrap gap-x-3 gap-y-1">
+            {ONSEN_AREAS.map((area) => (
+              <Link
+                key={area.slug}
+                href={`/onsen/${area.slug}`}
+                className="text-sub text-xs font-body underline hover:text-ink"
+              >
+                {area.name}
+              </Link>
+            ))}
+          </div>
         </div>
 
         <div>

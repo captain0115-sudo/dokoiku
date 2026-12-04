@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Logo from "@/components/Logo";
-import HotelCard from "@/components/HotelCard";
+import AreaSummary from "@/components/AreaSummary";
+import AreaHotelList from "@/components/AreaHotelList";
 import AgodaCompareLink from "@/components/AgodaCompareLink";
 import { buildAgodaCompareUrl } from "@/lib/agoda";
 import ShareButtons from "@/components/ShareButtons";
@@ -20,6 +21,7 @@ import {
   type HotelResult,
 } from "@/lib/rakuten";
 import { nightsBetween, formatMonthDay, formatJstDateTime } from "@/lib/dates";
+import { onsenAreasInPrefecture } from "@/lib/onsenAreas";
 import {
   AREA_VARIANTS,
   AREA_VARIANT_LIST,
@@ -31,8 +33,6 @@ const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dokoiku.tokyo";
 
 const LIST_SIZE = 15;
-/** 一覧の途中にアゴダの比較リンクを挟む位置(何件目の後か) */
-const AGODA_INLINE_AFTER = 5;
 
 /**
  * 空室の取得。generateMetadata(説明文の最安値)とページ本体で同じ結果を使うため、
@@ -137,14 +137,6 @@ export default async function AreaVariantPage({ code, variant }: Props) {
   const { checkinDate, checkoutDate, fetchFailed, totalCount, fetchedAt } = data;
   const hotels = data.hotels.slice(0, LIST_SIZE);
   const nights = nightsBetween(checkinDate, checkoutDate);
-  const cheapest = data.hotels[0];
-  // 取得結果は安い順なので、最初に見つかるものがその条件の最安
-  const cheapestOpen = data.hotels.find((h) => !h.sharedOrRestricted);
-  const cheapestRated = data.hotels.find(
-    (h) =>
-      !h.sharedOrRestricted && h.reviewAverage != null && h.reviewAverage >= 4
-  );
-
   const agodaUrl = buildAgodaCompareUrl({
     middleClassCode: pref.middleClassCode,
     checkinDate,
@@ -165,6 +157,7 @@ export default async function AreaVariantPage({ code, variant }: Props) {
   const pageUrl = `${siteUrl}/areas/${pref.middleClassCode}${variant.pathSuffix}`;
   const heading = variant.buildHeading(pref.name);
   const introExtra = variant.buildIntroExtra(pref);
+  const onsenAreas = onsenAreasInPrefecture(pref.middleClassCode);
   const otherVariants = AREA_VARIANT_LIST.filter((v) => v.key !== variant.key);
   // 検索フォームへの導線。トップの地方指定は都道府県単位ではなく地方まとめての
   // 検索になるため、ボタンの文言もそれに合わせる(2026-12-04)。
@@ -254,16 +247,6 @@ export default async function AreaVariantPage({ code, variant }: Props) {
 
   const jsonLdBlocks = [breadcrumbJsonLd, webPageJsonLd, itemListJsonLd, faqJsonLd];
 
-  const renderCard = (hotel: HotelResult) => (
-    <HotelCard
-      key={hotel.hotelNo}
-      hotel={hotel}
-      nights={nights}
-      distanceLabel={`${center}の中心部から`}
-      areaLabel={pref.name}
-    />
-  );
-
   return (
     <main className="max-w-3xl mx-auto px-4 py-10">
       {jsonLdBlocks.map(
@@ -304,44 +287,27 @@ export default async function AreaVariantPage({ code, variant }: Props) {
         ))}
       </nav>
 
-      {cheapest && (
-        <section className="rounded-2xl border border-line bg-accentSoft p-4 mb-4">
-          <h2 className="font-display font-bold text-ink text-sm mb-2">
-            この日の{center}周辺まとめ
-          </h2>
-          <ul className="text-ink font-body text-sm leading-relaxed space-y-1">
-            <li>
-              最安: <strong>¥{cheapest.hotelMinCharge.toLocaleString()}〜</strong>
-              ({cheapest.hotelName}
-              {cheapest.sharedOrRestricted && cheapest.roomName
-                ? `・${cheapest.roomName}`
-                : ""}
-              )
-            </li>
-            {cheapestOpen && cheapestOpen.hotelNo !== cheapest.hotelNo && (
-              <li>
-                ドミトリー・カプセル・性別限定を除く最安:{" "}
-                <strong>¥{cheapestOpen.hotelMinCharge.toLocaleString()}〜</strong>
-                ({cheapestOpen.hotelName})
-              </li>
-            )}
-            {cheapestRated && cheapestRated.hotelNo !== cheapestOpen?.hotelNo && (
-              <li>
-                上記を除き、評価4.0以上で最安:{" "}
-                <strong>¥{cheapestRated.hotelMinCharge.toLocaleString()}〜</strong>
-                ({cheapestRated.hotelName}・評価{cheapestRated.reviewAverage!.toFixed(1)})
-              </li>
-            )}
-            {/* maxChargeで絞るページは楽天側の件数と表示条件が一致しないため件数を出さない */}
-            {variant.maxDisplayCharge == null && totalCount > 0 && (
-              <li>楽天トラベルで条件に合う空室がある施設: {totalCount.toLocaleString()}件</li>
-            )}
-          </ul>
-          <p className="text-sub text-[10px] font-mono mt-2">
-            {formatJstDateTime(fetchedAt)}時点の楽天トラベルの情報。料金と空室は予約ページで確認してください。
-          </p>
-        </section>
+      {onsenAreas.length > 0 && (
+        <p className="text-sub font-body text-xs mb-4">
+          {pref.name}の温泉地の宿:{" "}
+          {onsenAreas.map((a, i) => (
+            <span key={a.slug}>
+              {i > 0 && "・"}
+              <Link href={`/onsen/${a.slug}`} className="underline hover:text-ink">
+                {a.name}
+              </Link>
+            </span>
+          ))}
+        </p>
       )}
+
+      {/* maxChargeで絞るページは楽天側の件数と表示条件が一致しないため件数を出さない */}
+      <AreaSummary
+        title={`この日の${center}周辺まとめ`}
+        hotels={data.hotels}
+        totalCount={variant.maxDisplayCharge == null ? totalCount : null}
+        fetchedAt={fetchedAt}
+      />
 
       {fetchFailed && (
         <div className="border border-red-200 bg-red-50 rounded-xl p-4 text-red-600 text-sm font-body mb-8">
@@ -382,26 +348,14 @@ export default async function AreaVariantPage({ code, variant }: Props) {
       )}
 
       {hotels.length > 0 && (
-        <div className="bg-surface border border-line rounded-2xl overflow-hidden shadow-sm mb-6">
-          <div className="px-5 py-4 border-b border-line">
-            <h2 className="font-display font-bold text-ink text-base">
-              {variant.buildResultsHeading(pref, hotels.length)}
-            </h2>
-          </div>
-          {agodaLinkFor("top")}
-          <div className="px-3 divide-y divide-line">
-            {hotels.slice(0, AGODA_INLINE_AFTER).map(renderCard)}
-          </div>
-          {hotels.length > AGODA_INLINE_AFTER && (
-            <>
-              {agodaLinkFor("inline")}
-              <div className="px-3 divide-y divide-line">
-                {hotels.slice(AGODA_INLINE_AFTER).map(renderCard)}
-              </div>
-            </>
-          )}
-          {agodaLinkFor("bottom")}
-        </div>
+        <AreaHotelList
+          heading={variant.buildResultsHeading(pref, hotels.length)}
+          hotels={hotels}
+          nights={nights}
+          distanceLabel={`${center}の中心部から`}
+          areaLabel={pref.name}
+          agodaLinkFor={agodaLinkFor}
+        />
       )}
 
       <div className="mb-8 flex flex-wrap items-center gap-3">

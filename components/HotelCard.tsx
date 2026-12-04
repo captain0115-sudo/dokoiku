@@ -12,8 +12,14 @@ export default function HotelCard({
   distanceLabel = "起点から",
   areaLabel,
   abSearchCtaVariant,
+  priceNote,
 }: {
   hotel: HotelResult;
+  /**
+   * 金額が何人分かの注記(例: 「大人2名の合計」)。2名以上の条件で検索する
+   * ページでは必ず渡す。渡すとモバイル幅でも表示する(2026-12-04)。
+   */
+  priceNote?: string;
   highlighted?: boolean;
   nights?: number;
   /**
@@ -104,6 +110,7 @@ export default function HotelCard({
             perNight={hotel.hotelMinCharge}
             total={total}
             nights={nights}
+            priceNote={priceNote}
           />
         </div>
       </div>
@@ -113,6 +120,7 @@ export default function HotelCard({
           perNight={hotel.hotelMinCharge}
           total={total}
           nights={nights}
+          priceNote={priceNote}
         />
       </div>
     </a>
@@ -123,10 +131,12 @@ function PriceBlock({
   perNight,
   total,
   nights,
+  priceNote,
 }: {
   perNight: number;
   total: number;
   nights: number;
+  priceNote?: string;
 }) {
   return (
     <>
@@ -139,9 +149,13 @@ function PriceBlock({
           {nights}泊で目安 ¥{total.toLocaleString()}〜
         </p>
       )}
-      <p className="text-sub text-[10px] font-mono mt-0.5 hidden sm:block">
-        指定人数での最安プラン
-      </p>
+      {priceNote ? (
+        <p className="text-sub text-[10px] font-mono mt-0.5">{priceNote}</p>
+      ) : (
+        <p className="text-sub text-[10px] font-mono mt-0.5 hidden sm:block">
+          指定人数での最安プラン
+        </p>
+      )}
       {/* カード全体がリンクであることに加え、外部(楽天トラベル)へ遷移することを事前に
           明示するCTA(2026-09-17改善)。単なる文字リンクだとクリック後の遷移先が不明で
           離脱不安につながるため、遷移先を明示したボタン調に変更した */}

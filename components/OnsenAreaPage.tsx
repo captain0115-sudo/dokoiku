@@ -1,0 +1,325 @@
+import { cache } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Logo from "@/components/Logo";
+import AreaSummary from "@/components/AreaSummary";
+import AreaHotelList from "@/components/AreaHotelList";
+import AgodaCompareLink from "@/components/AgodaCompareLink";
+import ShareButtons from "@/components/ShareButtons";
+import { buildAgodaCompareUrl } from "@/lib/agoda";
+import { findPrefecture } from "@/lib/prefectures";
+import { findOnsenArea, ONSEN_AREAS } from "@/lib/onsenAreas";
+import {
+  searchVacantHotelsByAreaWithTotal,
+  type HotelResult,
+} from "@/lib/rakuten";
+import {
+  thisWeekendRange,
+  nightsBetween,
+  formatMonthDay,
+  formatJstDateTime,
+} from "@/lib/dates";
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dokoiku.tokyo";
+
+const LIST_SIZE = 15;
+// 温泉旅行は2名以上が多く、1名では予約できない宿も多いため、大人2名1室で調べる。
+// 金額は2名分の合計になるので、表示箇所には必ず PRICE_NOTE を併記する。
+const ADULTS = 2;
+const PRICE_NOTE = "大人2名1室の合計";
+/** APIの応答に半径の外の施設が混じることがあるため、表示前に許容する誤差(km) */
+const RADIUS_TOLERANCE_KM = 0.3;
+
+const loadOnsen = cache(async (slug: string) => {
+  const area = findOnsenArea(slug);
+  if (!area) return null;
+  const { checkinDate, checkoutDate } = thisWeekendRange();
+
+  let hotels: HotelResult[] = [];
+  let totalCount: number | null = null;
+  let fetchedAt = new Date();
+  let fetchFailed = false;
+
+  try {
+    const result = await searchVacantHotelsByAreaWithTotal({
+      checkinDate,
+      checkoutDate,
+      areaLat: area.lat,
+      areaLng: area.lng,
+      homeLat: area.lat,
+      homeLng: area.lng,
+      guests: { adults: ADULTS },
+      filters: { onsen: true },
+      searchRadiusKm: area.radiusKm,
+    });
+    const inRange = result.hotels.filter(
+      (h) => h.distanceKm <= area.radiusKm + RADIUS_TOLERANCE_KM
+    );
+    hotels = inRange.sort((a, b) => a.hotelMinCharge - b.hotelMinCharge);
+    // 範囲外を除いた場合は、楽天側の件数が表示条件と一致しないため出さない
+    totalCount = inRange.length === result.hotels.length ? result.totalCount : null;
+    fetchedAt = result.fetchedAt;
+  } catch {
+    fetchFailed = true;
+  }
+
+  return { checkinDate, checkoutDate, hotels, totalCount, fetchedAt, fetchFailed };
+});
+
+export async function buildOnsenMetadata(slug: string): Promise<Metadata> {
+  const area = findOnsenArea(slug);
+  if (!area) return {};
+
+  const title = `${area.name}の宿 空室一覧｜今週末を2名料金の安い順 - どこいく`;
+  const data = await loadOnsen(slug);
+  const cheapest = data?.hotels.find((h) => !h.sharedOrRestricted);
+  const lead =
+    data && cheapest
+      ? `${formatMonthDay(data.checkinDate)}泊は${PRICE_NOTE}¥${cheapest.hotelMinCharge.toLocaleString()}〜(${formatJstDateTime(data.fetchedAt)}時点)。`
+      : "";
+  const description = `${lead}${area.name}の周辺(半径${area.radiusKm}km)で空室のある温泉宿を、価格が安い順に一覧表示。`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/onsen/${area.slug}` },
+    openGraph: { title, description },
+    twitter: { title, description },
+  };
+}
+
+export default async function OnsenAreaPage({ slug }: { slug: string }) {
+  const area = findOnsenArea(slug);
+  const data = await loadOnsen(slug);
+  if (!area || !data) notFound();
+
+  const pref = findPrefecture(area.prefCode);
+  if (!pref) notFound();
+
+  const { checkinDate, checkoutDate, fetchedAt, fetchFailed, totalCount } = data;
+  const hotels = data.hotels.slice(0, LIST_SIZE);
+  const nights = nightsBetween(checkinDate, checkoutDate);
+  const pageUrl = `${siteUrl}/onsen/${area.slug}`;
+  const heading = `${area.name}の宿 空室状況`;
+
+  const agodaUrl = buildAgodaCompareUrl({
+    cityId: area.agodaCityId,
+    checkinDate,
+    nights,
+    adults: ADULTS,
+  });
+  const agodaLinkFor = (position: "top" | "inline" | "bottom") =>
+    agodaUrl ? (
+      <AgodaCompareLink
+        href={agodaUrl}
+        areaName={area.name}
+        cityName={area.agodaCityName}
+        position={position}
+      />
+    ) : null;
+
+  const faqItems = [
+    {
+      q: "表示されている料金は1人分ですか?",
+      a: `いいえ。大人2名で1室を利用する場合の、2名分を合わせた1泊の料金です。最終的な金額と空室は、予約ページ(楽天トラベル)でご確認ください。`,
+    },
+    {
+      q: "どの範囲の宿が表示されますか?",
+      a: `${area.name}の中心付近から半径${area.radiusKm}km以内で、楽天トラベルの温泉宿条件に合い、空室のある施設です。町の境界とは一致しないため、周辺の地区の宿が含まれることや、離れた場所の宿が含まれないことがあります。`,
+    },
+    {
+      q: "ほかの日程や人数で調べるには?",
+      a: "各宿の「楽天トラベルで空室を確認」から予約ページを開き、日付と人数を変更してください。このページは今週末の土曜日から1泊、大人2名の条件で表示しています。",
+    },
+  ];
+
+  const jsonLdBlocks = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "どこいく", item: siteUrl },
+        { "@type": "ListItem", position: 2, name: "温泉地から探す", item: `${siteUrl}/onsen` },
+        { "@type": "ListItem", position: 3, name: heading, item: pageUrl },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: heading,
+      url: pageUrl,
+      inLanguage: "ja",
+      dateModified: fetchedAt.toISOString(),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqItems.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
+    },
+    // 実際に取得できた空室のみを構造化データ化する(架空の在庫を作らない)
+    hotels.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          itemListOrder: "https://schema.org/ItemListOrderAscending",
+          numberOfItems: hotels.length,
+          itemListElement: hotels.map((hotel, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            item: {
+              "@type": "LodgingBusiness",
+              name: hotel.hotelName,
+              url: hotel.hotelInformationUrl,
+              image: hotel.hotelImageUrl,
+              ...(hotel.reviewAverage != null && hotel.reviewCount != null
+                ? {
+                    aggregateRating: {
+                      "@type": "AggregateRating",
+                      ratingValue: hotel.reviewAverage,
+                      reviewCount: hotel.reviewCount,
+                      bestRating: 5,
+                    },
+                  }
+                : {}),
+              geo: {
+                "@type": "GeoCoordinates",
+                latitude: hotel.latitude,
+                longitude: hotel.longitude,
+              },
+              makesOffer: {
+                "@type": "Offer",
+                price: hotel.hotelMinCharge,
+                priceCurrency: "JPY",
+                url: hotel.planListUrl,
+                availability: "https://schema.org/InStock",
+              },
+            },
+          })),
+        }
+      : null,
+  ];
+
+  const others = ONSEN_AREAS.filter((a) => a.slug !== area.slug);
+
+  return (
+    <main className="max-w-3xl mx-auto px-4 py-10">
+      {jsonLdBlocks.map(
+        (block, i) =>
+          block && (
+            <script
+              key={i}
+              type="application/ld+json"
+              // eslint-disable-next-line react/no-danger
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(block) }}
+            />
+          )
+      )}
+
+      <div className="mb-6">
+        <Link href="/">
+          <Logo />
+        </Link>
+      </div>
+
+      <h1 className="font-display font-black text-2xl sm:text-3xl text-ink mb-2">
+        {heading}
+      </h1>
+      <p className="text-sub font-body text-xs sm:text-sm mb-4">
+        {formatMonthDay(checkinDate)}〜{formatMonthDay(checkoutDate)}({nights}
+        泊)・大人2名1室・半径{area.radiusKm}km以内の温泉宿・価格が安い順
+      </p>
+
+      <AreaSummary
+        title={`この日の${area.name}まとめ`}
+        hotels={data.hotels}
+        totalCount={totalCount}
+        fetchedAt={fetchedAt}
+        priceNote={PRICE_NOTE}
+      />
+
+      {fetchFailed && (
+        <div className="border border-red-200 bg-red-50 rounded-xl p-4 text-red-600 text-sm font-body mb-8">
+          現在、空室情報の取得に失敗しています。しばらくしてから再度アクセスしてください。
+        </div>
+      )}
+
+      {!fetchFailed && hotels.length === 0 && (
+        <div className="bg-surface border border-line rounded-2xl overflow-hidden text-center text-sub font-body text-sm mb-8">
+          <p className="p-8">
+            この日程では、条件に合う温泉宿の空室が見つかりませんでした。
+          </p>
+          <div className="text-left">{agodaLinkFor("bottom")}</div>
+        </div>
+      )}
+
+      {hotels.length > 0 && (
+        <AreaHotelList
+          heading={`${area.name}の空室がある宿(安い順${hotels.length}件)`}
+          hotels={hotels}
+          nights={nights}
+          distanceLabel={`${area.name}の中心付近から`}
+          areaLabel={area.name}
+          priceNote={PRICE_NOTE}
+          agodaLinkFor={agodaLinkFor}
+        />
+      )}
+
+      <div className="mb-8 flex flex-wrap items-center gap-3">
+        <Link
+          href={`/areas/${pref.middleClassCode}`}
+          className="inline-block px-6 py-3 rounded-full bg-accent text-white font-display font-bold text-sm hover:brightness-110 transition"
+        >
+          {pref.capital}周辺の宿も見る
+        </Link>
+        <ShareButtons url={pageUrl} text={`${heading} | どこいく`} />
+      </div>
+
+      <section className="mb-10">
+        <h2 className="font-display font-bold text-ink text-base mb-3">
+          よくある質問
+        </h2>
+        <div className="flex flex-col gap-3">
+          {faqItems.map((item) => (
+            <details
+              key={item.q}
+              className="rounded-2xl border border-line bg-surface p-4 group"
+            >
+              <summary className="font-body font-semibold text-sm text-ink cursor-pointer list-none flex items-center justify-between gap-2">
+                {item.q}
+                <span className="text-sub text-xs font-mono shrink-0 group-open:rotate-180 transition-transform">
+                  ▼
+                </span>
+              </summary>
+              <p className="text-sub text-xs font-body leading-relaxed mt-2">
+                {item.a}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-display font-bold text-ink text-base mb-3">
+          ほかの温泉地
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          {others.map((a) => (
+            <Link
+              key={a.slug}
+              href={`/onsen/${a.slug}`}
+              className="pill-button pill-button-inactive text-xs"
+            >
+              {a.name}
+            </Link>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}
