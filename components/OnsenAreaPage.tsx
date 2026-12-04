@@ -7,7 +7,7 @@ import AreaSummary from "@/components/AreaSummary";
 import AreaHotelList from "@/components/AreaHotelList";
 import AgodaCompareLink from "@/components/AgodaCompareLink";
 import ShareButtons from "@/components/ShareButtons";
-import { buildAgodaCompareUrl } from "@/lib/agoda";
+
 import { findPrefecture } from "@/lib/prefectures";
 import { findOnsenArea, ONSEN_AREAS } from "@/lib/onsenAreas";
 import {
@@ -104,21 +104,20 @@ export default async function OnsenAreaPage({ slug }: { slug: string }) {
   const pageUrl = `${siteUrl}/onsen/${area.slug}`;
   const heading = `${area.name}の宿 空室状況`;
 
-  const agodaUrl = buildAgodaCompareUrl({
+  const agodaSearch = {
     cityId: area.agodaCityId,
     checkinDate,
     nights,
     adults: ADULTS,
-  });
-  const agodaLinkFor = (position: "top" | "inline" | "bottom") =>
-    agodaUrl ? (
-      <AgodaCompareLink
-        href={agodaUrl}
-        areaName={area.name}
-        cityName={area.agodaCityName}
-        position={position}
-      />
-    ) : null;
+  };
+  const agodaLinkFor = (position: "top" | "inline" | "bottom") => (
+    <AgodaCompareLink
+      search={agodaSearch}
+      areaName={area.name}
+      cityName={area.agodaCityName}
+      position={position}
+    />
+  );
 
   const faqItems = [
     {

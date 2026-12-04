@@ -5,7 +5,6 @@ import HotelCard from "@/components/HotelCard";
 import NewyearAreaRetry from "@/components/NewyearAreaRetry";
 import ShareButtons from "@/components/ShareButtons";
 import AgodaCompareLink from "@/components/AgodaCompareLink";
-import { buildAgodaCompareUrl } from "@/lib/agoda";
 import { findPrefecture, type Prefecture } from "@/lib/prefectures";
 import { searchVacantHotelsByArea, type HotelResult } from "@/lib/rakuten";
 import { runWithConcurrencyLimit } from "@/lib/concurrency";
@@ -221,20 +220,19 @@ export default async function Newyear2027Page() {
       {sections.map(({ pref, hotels, fetchFailed }) => {
         // エリアページと同じアゴダ比較リンク(PR)。楽天の空室取得に失敗した
         // エリアや0件のエリアでも、同じ日程で他社を確認できるように出す。
-        const agodaUrl = buildAgodaCompareUrl({
-          middleClassCode: pref.middleClassCode,
-          checkinDate: CHECKIN_DATE,
-          nights,
-          adults: 1,
-        });
-        const agodaLink = agodaUrl ? (
+        const agodaLink = (
           <AgodaCompareLink
-            href={agodaUrl}
+            search={{
+              middleClassCode: pref.middleClassCode,
+              checkinDate: CHECKIN_DATE,
+              nights,
+              adults: 1,
+            }}
             areaName={pref.name}
             cityName={pref.capital.replace(/市$/, "")}
             position="bottom"
           />
-        ) : null;
+        );
 
         return (
         <section key={pref.middleClassCode} className="mb-10">

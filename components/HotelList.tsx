@@ -2,7 +2,6 @@ import type { HotelResult } from "@/lib/rakuten";
 import HotelCard from "./HotelCard";
 import ShareButtons from "./ShareButtons";
 import AgodaCompareLink from "./AgodaCompareLink";
-import { buildAgodaCompareUrl } from "@/lib/agoda";
 import { PREFECTURES } from "@/lib/prefectures";
 
 const siteUrl =
@@ -82,18 +81,14 @@ export default function HotelList({
           </div>
           {(() => {
             const pref = PREFECTURES.find((p) => p.name === group.areaName);
-            const href =
-              pref && agodaParams
-                ? buildAgodaCompareUrl({
-                    middleClassCode: pref.middleClassCode,
-                    checkinDate: agodaParams.checkinDate,
-                    nights: nights ?? 1,
-                    adults: agodaParams.adults,
-                  })
-                : null;
-            return pref && href ? (
+            return pref && agodaParams ? (
               <AgodaCompareLink
-                href={href}
+                search={{
+                  middleClassCode: pref.middleClassCode,
+                  checkinDate: agodaParams.checkinDate,
+                  nights: nights ?? 1,
+                  adults: agodaParams.adults,
+                }}
                 areaName={pref.name}
                 cityName={pref.capital.replace(/市$/, "")}
                 position="top"

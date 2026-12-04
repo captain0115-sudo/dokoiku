@@ -6,7 +6,7 @@ import Logo from "@/components/Logo";
 import AreaSummary from "@/components/AreaSummary";
 import AreaHotelList from "@/components/AreaHotelList";
 import AgodaCompareLink from "@/components/AgodaCompareLink";
-import { buildAgodaCompareUrl } from "@/lib/agoda";
+
 import ShareButtons from "@/components/ShareButtons";
 import {
   findPrefecture,
@@ -137,22 +137,21 @@ export default async function AreaVariantPage({ code, variant }: Props) {
   const { checkinDate, checkoutDate, fetchFailed, totalCount, fetchedAt } = data;
   const hotels = data.hotels.slice(0, LIST_SIZE);
   const nights = nightsBetween(checkinDate, checkoutDate);
-  const agodaUrl = buildAgodaCompareUrl({
+  const agodaSearch = {
     middleClassCode: pref.middleClassCode,
     checkinDate,
     nights,
     adults: 1,
-  });
+  };
   const agodaCity = pref.capital.replace(/市$/, "");
-  const agodaLinkFor = (position: "top" | "inline" | "bottom") =>
-    agodaUrl ? (
-      <AgodaCompareLink
-        href={agodaUrl}
-        areaName={pref.name}
-        cityName={agodaCity}
-        position={position}
-      />
-    ) : null;
+  const agodaLinkFor = (position: "top" | "inline" | "bottom") => (
+    <AgodaCompareLink
+      search={agodaSearch}
+      areaName={pref.name}
+      cityName={agodaCity}
+      position={position}
+    />
+  );
 
   const pageUrl = `${siteUrl}/areas/${pref.middleClassCode}${variant.pathSuffix}`;
   const heading = variant.buildHeading(pref.name);
@@ -341,9 +340,7 @@ export default async function AreaVariantPage({ code, variant }: Props) {
               )}
             </div>
           )}
-          {agodaUrl && (
-            <div className="mt-4 -mx-8 -mb-8 text-left">{agodaLinkFor("bottom")}</div>
-          )}
+          <div className="mt-4 -mx-8 -mb-8 text-left">{agodaLinkFor("bottom")}</div>
         </div>
       )}
 
