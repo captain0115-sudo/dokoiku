@@ -5,6 +5,7 @@ import HomeSearch from "@/components/HomeSearch";
 import { thisWeekendRange, tomorrowRange } from "@/lib/dates";
 import { REGION_LABELS, prefecturesInRegion, type RegionKey } from "@/lib/prefectures";
 import { ONSEN_AREAS } from "@/lib/onsenAreas";
+import SaleNotice from "@/components/SaleNotice";
 
 // SEO監査(2026-08-28)で判明: フッターは47都道府県の「通常(週末)」ページのみにリンクしており、
 // 温泉宿限定(onsen)・今夜泊まれる宿(tonight)・1万円以下(budget)の3バリエーション(計141ページ)は
@@ -111,8 +112,16 @@ export default function Home() {
           >
             🎍 季節特集: 年末年始(12/30〜1/1)の空室ホテルを見る
           </Link>
+          <Link
+            href="/shunbun2027"
+            className="inline-flex items-center gap-1.5 mt-2 sm:ml-2 px-4 py-2 rounded-full bg-white border border-line text-ink text-xs font-mono font-semibold hover:border-accent hover:bg-white/80 transition"
+          >
+            🌸 3月の3連休(3/20〜22)の空室ホテルを見る
+          </Link>
         </div>
       </header>
+
+      <SaleNotice page="home" />
 
       <Suspense
         fallback={

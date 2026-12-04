@@ -42,6 +42,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
+      // 季節特集: 春分の日3連休(3/20〜3/22)。1月に予約が動く時期に合わせて
+      // 12月に公開しておく(2026-12-04追加)。
+      url: `${baseUrl}/shunbun2027`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.8,
+    },
+    {
       url: `${baseUrl}/privacy`,
       lastModified: new Date(),
       changeFrequency: "yearly",

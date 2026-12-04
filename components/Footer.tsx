@@ -37,6 +37,13 @@ export default function Footer() {
           >
             成人の日3連休(1/9〜1/11)空室ホテル特集
           </Link>
+          <br />
+          <Link
+            href="/shunbun2027"
+            className="text-sub text-xs font-body underline hover:text-ink"
+          >
+            3月の3連休(3/20〜3/22)空室ホテル特集
+          </Link>
         </div>
 
         <div>

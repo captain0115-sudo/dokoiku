@@ -5,6 +5,7 @@ import HotelCard from "@/components/HotelCard";
 import NewyearAreaRetry from "@/components/NewyearAreaRetry";
 import ShareButtons from "@/components/ShareButtons";
 import AgodaCompareLink from "@/components/AgodaCompareLink";
+import SaleNotice from "@/components/SaleNotice";
 import { findPrefecture, type Prefecture } from "@/lib/prefectures";
 import { searchVacantHotelsByArea, type HotelResult } from "@/lib/rakuten";
 import { runWithConcurrencyLimit } from "@/lib/concurrency";
@@ -203,6 +204,8 @@ export default async function Newyear2027Page() {
           </>
         )}
       </p>
+
+      <SaleNotice page="newyear2027" />
 
       <div className="mb-10 flex flex-wrap items-center gap-3">
         <Link

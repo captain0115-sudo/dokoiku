@@ -6,6 +6,7 @@ import Logo from "@/components/Logo";
 import AreaSummary from "@/components/AreaSummary";
 import AreaHotelList from "@/components/AreaHotelList";
 import AgodaCompareLink from "@/components/AgodaCompareLink";
+import SaleNotice from "@/components/SaleNotice";
 
 import ShareButtons from "@/components/ShareButtons";
 import {
@@ -299,6 +300,8 @@ export default async function AreaVariantPage({ code, variant }: Props) {
           ))}
         </p>
       )}
+
+      <SaleNotice page={`area:${pref.middleClassCode}${variant.pathSuffix}`} />
 
       {/* maxChargeで絞るページは楽天側の件数と表示条件が一致しないため件数を出さない */}
       <AreaSummary

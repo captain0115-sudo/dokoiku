@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Logo from "@/components/Logo";
 import AreaSummary from "@/components/AreaSummary";
+import SaleNotice from "@/components/SaleNotice";
 import AreaHotelList from "@/components/AreaHotelList";
 import AgodaCompareLink from "@/components/AgodaCompareLink";
 import ShareButtons from "@/components/ShareButtons";
@@ -233,6 +234,8 @@ export default async function OnsenAreaPage({ slug }: { slug: string }) {
         {formatMonthDay(checkinDate)}〜{formatMonthDay(checkoutDate)}({nights}
         泊)・大人2名1室・半径{area.radiusKm}km以内の温泉宿・価格が安い順
       </p>
+
+      <SaleNotice page={`onsen:${area.slug}`} />
 
       <AreaSummary
         title={`この日の${area.name}まとめ`}

@@ -24,6 +24,7 @@
 - `/areas/{都道府県}/onsen`: 楽天トラベルの温泉宿条件で絞った空室
 - [年末年始(12/30〜1/1)の空室特集](https://www.dokoiku.tokyo/newyear2027)
 - [成人の日3連休(1/9〜1/11)の空室特集](https://www.dokoiku.tokyo/seijin2027)
+- [3月の3連休(3/20〜3/22、春分の日)の空室特集](https://www.dokoiku.tokyo/shunbun2027)
 
 `{都道府県}` は tokyo, osaka, kyoto, hokkaido, fukuoka, okinawa などのローマ字表記。
 
