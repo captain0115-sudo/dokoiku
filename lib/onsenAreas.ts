@@ -21,7 +21,8 @@ export type OnsenArea = {
   agodaCityName: string;
   /**
    * 観光情報の参照先(2026-12-04に公式サイトを開いて確認)。トップページに張る。
-   * 下呂・熱海はリンク時の連絡を求めているため、連絡するまで載せない。
+   * 下呂はリンク時の一報を求めているため、2026-12-04にメールで連絡してから掲載した。
+   * 熱海はリンクを断る場合があるため、返信で了承を得るまで載せない(2026-12-04に依頼)。
    * 草津・鬼怒川は運営元を確認できていないため載せない。
    */
   official?: { name: string; url: string };
@@ -34,7 +35,7 @@ export const ONSEN_AREAS: OnsenArea[] = [
   { slug: "kinugawa", name: "鬼怒川温泉", prefCode: "tochigi", lat: 36.8241, lng: 139.718, radiusKm: 3, agodaCityId: 108443, agodaCityName: "日光" },
   { slug: "hakone-yumoto", name: "箱根湯本温泉", prefCode: "kanagawa", lat: 35.2314, lng: 139.1012, radiusKm: 3, agodaCityId: 79849, agodaCityName: "箱根", official: { name: "箱根町観光協会", url: "https://www.hakone.or.jp/" } },
   { slug: "atami", name: "熱海温泉", prefCode: "shizuoka", lat: 35.0999, lng: 139.0757, radiusKm: 3, agodaCityId: 108332, agodaCityName: "熱海" },
-  { slug: "gero", name: "下呂温泉", prefCode: "gifu", lat: 35.8072, lng: 137.2401, radiusKm: 3, agodaCityId: 106573, agodaCityName: "下呂" },
+  { slug: "gero", name: "下呂温泉", prefCode: "gifu", lat: 35.8072, lng: 137.2401, radiusKm: 3, agodaCityId: 106573, agodaCityName: "下呂", official: { name: "下呂温泉観光協会", url: "https://www.gero-spa.com/" } },
   { slug: "kinosaki", name: "城崎温泉", prefCode: "hyogo", lat: 35.6268, lng: 134.8129, radiusKm: 3, agodaCityId: 106977, agodaCityName: "豊岡", official: { name: "城崎温泉観光協会", url: "https://kinosaki-spa.gr.jp/" } },
   { slug: "arima", name: "有馬温泉", prefCode: "hyogo", lat: 34.7964, lng: 135.2484, radiusKm: 3, agodaCityId: 5235, agodaCityName: "神戸", official: { name: "有馬温泉観光協会", url: "https://www.arima-onsen.com/" } },
   { slug: "shirahama", name: "南紀白浜温泉", prefCode: "wakayama", lat: 33.6824, lng: 135.3458, radiusKm: 3, agodaCityId: 254308, agodaCityName: "白浜", official: { name: "南紀白浜観光協会", url: "https://www.nankishirahama.jp/" } },
