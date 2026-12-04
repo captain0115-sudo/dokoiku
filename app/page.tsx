@@ -6,6 +6,7 @@ import { thisWeekendRange, tomorrowRange } from "@/lib/dates";
 import { REGION_LABELS, prefecturesInRegion, type RegionKey } from "@/lib/prefectures";
 import { ONSEN_AREAS } from "@/lib/onsenAreas";
 import SaleNotice from "@/components/SaleNotice";
+import TravelExtras from "@/components/TravelExtras";
 
 // SEO監査(2026-08-28)で判明: フッターは47都道府県の「通常(週末)」ページのみにリンクしており、
 // 温泉宿限定(onsen)・今夜泊まれる宿(tonight)・1万円以下(budget)の3バリエーション(計141ページ)は
@@ -216,6 +217,10 @@ export default function Home() {
           </div>
         </details>
       </section>
+
+      <div className="mt-10 [&>aside]:mb-0">
+        <TravelExtras page="home" />
+      </div>
 
       {/* 温泉地ページ(2026-12-04追加)。県別ページは県庁所在地の周辺しか調べないため */}
       <section className="mt-10">

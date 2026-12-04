@@ -7,6 +7,7 @@ import AreaSummary from "@/components/AreaSummary";
 import AreaHotelList from "@/components/AreaHotelList";
 import AgodaCompareLink from "@/components/AgodaCompareLink";
 import SaleNotice from "@/components/SaleNotice";
+import TravelExtras from "@/components/TravelExtras";
 
 import ShareButtons from "@/components/ShareButtons";
 import {
@@ -368,6 +369,11 @@ export default async function AreaVariantPage({ code, variant }: Props) {
         </Link>
         <ShareButtons url={pageUrl} text={`${heading} | どこいく`} />
       </div>
+
+      <TravelExtras
+        prefCode={pref.middleClassCode}
+        page={`area:${pref.middleClassCode}${variant.pathSuffix}`}
+      />
 
       <p className="text-sub font-body text-sm leading-relaxed mb-10">
         {pref.catchphrase}が魅力の{pref.name}

@@ -6,6 +6,7 @@ import FeatureAreaRetry from "@/components/FeatureAreaRetry";
 import ShareButtons from "@/components/ShareButtons";
 import AgodaCompareLink from "@/components/AgodaCompareLink";
 import SaleNotice from "@/components/SaleNotice";
+import TravelExtras from "@/components/TravelExtras";
 import { findPrefecture, type Prefecture } from "@/lib/prefectures";
 import { searchVacantHotelsByArea, type HotelResult } from "@/lib/rakuten";
 import { runWithConcurrencyLimit } from "@/lib/concurrency";
@@ -268,6 +269,8 @@ export default async function FeaturePage({ feature }: { feature: Feature }) {
           </section>
         );
       })}
+
+      <TravelExtras page={feature.slug} />
 
       <section className="mb-10">
         <h2 className="font-display font-bold text-ink text-base mb-3">

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Logo from "@/components/Logo";
 import AreaSummary from "@/components/AreaSummary";
 import SaleNotice from "@/components/SaleNotice";
+import TravelExtras from "@/components/TravelExtras";
 import AreaHotelList from "@/components/AreaHotelList";
 import AgodaCompareLink from "@/components/AgodaCompareLink";
 import ShareButtons from "@/components/ShareButtons";
@@ -281,6 +282,8 @@ export default async function OnsenAreaPage({ slug }: { slug: string }) {
         </Link>
         <ShareButtons url={pageUrl} text={`${heading} | どこいく`} />
       </div>
+
+      <TravelExtras prefCode={area.prefCode} page={`onsen:${area.slug}`} />
 
       <section className="mb-10">
         <h2 className="font-display font-bold text-ink text-base mb-3">
