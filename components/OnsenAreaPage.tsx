@@ -283,6 +283,20 @@ export default async function OnsenAreaPage({ slug }: { slug: string }) {
         <ShareButtons url={pageUrl} text={`${heading} | どこいく`} />
       </div>
 
+      {area.official && (
+        <p className="text-sub font-body text-xs mb-6">
+          {area.name}の観光情報:{" "}
+          <a
+            href={area.official.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-ink"
+          >
+            {area.official.name}
+          </a>
+        </p>
+      )}
+
       <TravelExtras prefCode={area.prefCode} page={`onsen:${area.slug}`} />
 
       <section className="mb-10">
