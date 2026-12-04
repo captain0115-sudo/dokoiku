@@ -34,6 +34,21 @@ function addDays(d: Date, days: number): Date {
   return copy;
 }
 
+const WEEKDAYS = "日月火水木金土";
+
+/** "2026-12-05" → "12月5日(土)" */
+export function formatMonthDay(date: string): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日(${WEEKDAYS[d.getUTCDay()]})`;
+}
+
+/** 取得日時の表示用。例: "12月4日23:05" (JST) */
+export function formatJstDateTime(at: Date): string {
+  const d = toJstShifted(at);
+  const mm = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日${d.getUTCHours()}:${mm}`;
+}
+
 export type DateRange = { checkinDate: string; checkoutDate: string };
 
 /** チェックイン・チェックアウト日から宿泊数(泊)を計算する */

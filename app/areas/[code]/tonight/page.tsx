@@ -10,7 +10,7 @@ export const dynamicParams = true;
 
 type Props = { params: { code: string } };
 
-export function generateMetadata({ params }: Props): Metadata {
+export function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildAreaMetadata(params.code, AREA_VARIANTS.tonight);
 }
 

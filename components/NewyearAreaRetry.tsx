@@ -64,7 +64,7 @@ export default function NewyearAreaRetry({
             key={hotel.hotelNo}
             hotel={hotel}
             nights={nights}
-            distanceLabel={`${prefName}の中心部から`}
+            distanceLabel="中心部から"
           />
         ))}
       </div>

@@ -18,6 +18,15 @@ export type Prefecture = {
   capital: string;
 };
 
+/**
+ * 検索の中心になる地名。空室検索は代表地点から半径3kmだけを調べているため、
+ * ページの文言には都道府県全体ではなくこの地名を併記する(2026-12-04)。
+ * 東京都の代表地点は都庁(新宿)なので「新宿」とする。
+ */
+export function searchCenterName(pref: Prefecture): string {
+  return pref.middleClassCode === "tokyo" ? "新宿" : pref.capital;
+}
+
 export const PREFECTURES: Prefecture[] = [
   { name: "北海道", middleClassCode: "hokkaido", lat: 43.0642, lng: 141.3469, catchphrase: "雄大な自然と海鮮グルメ", capital: "札幌市" },
   { name: "青森県", middleClassCode: "aomori", lat: 40.8244, lng: 140.7400, catchphrase: "りんごとねぶたの祭り", capital: "青森市" },

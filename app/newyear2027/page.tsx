@@ -276,7 +276,7 @@ export default async function Newyear2027Page() {
                     key={hotel.hotelNo}
                     hotel={hotel}
                     nights={nights}
-                    distanceLabel={`${pref.name}の中心部から`}
+                    distanceLabel={`${pref.capital}の中心部から`}
                   />
                 ))}
               </div>

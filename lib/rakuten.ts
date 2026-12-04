@@ -19,7 +19,16 @@ export type HotelResult = {
   reviewCount: number | null;
   distanceKm: number;
   areaName?: string; // どのエリア(都道府県)の検索で見つかったか。route側で付与
+  /** 表示価格のプランの部屋名(取得できた場合) */
+  roomName?: string;
+  /** ドミトリー・カプセル・性別や学生の限定など、泊まれる人や形態が限られる部屋 */
+  sharedOrRestricted?: boolean;
 };
+
+// 2026-12-04: 安い順に取得すると上位がドミトリー・カプセル・性別限定の部屋になることが
+// 多いため、判別して「それらを除く最安」を併記する。部屋名・プラン名からの推定。
+const SHARED_OR_RESTRICTED_PATTERN =
+  /ドミトリ|相部屋|カプセル|キャビン|capsule|cabin|dorm|ベッド.{0,3}1台|[0-9０-９]+人部屋|リクライニング|女性専用|男性専用|女性限定|男性限定|学生/i;
 
 /**
  * 宿泊人数の内訳。
@@ -63,7 +72,7 @@ export async function searchVacantHotels(
   // APIの検索半径は 0.1〜3.0(km)、小数点以下1桁までの範囲
   const radius = clampSearchRadius(params.searchRadiusKm);
 
-  return requestVacantHotels(
+  const result = await requestVacantHotels(
     {
       latitude: String(params.latitude),
       longitude: String(params.longitude),
@@ -77,6 +86,7 @@ export async function searchVacantHotels(
     params.latitude,
     params.longitude
   );
+  return result.hotels;
 }
 
 export type AreaSearchParams = {
@@ -88,6 +98,18 @@ export type AreaSearchParams = {
   homeLng: number;
   guests?: GuestCounts;
   filters?: SearchFilters;
+  /** 料金の並び順。省略時は安い順 */
+  order?: PriceOrder;
+};
+
+export type PriceOrder = "asc" | "desc";
+
+/** 検索結果と、条件に合う空室がある施設の総数(取得件数の上限30件を超える分も含む) */
+export type SearchResult = {
+  hotels: HotelResult[];
+  totalCount: number;
+  /** 楽天から実際に取得した時刻(キャッシュされた応答なら取得当時のもの) */
+  fetchedAt: Date;
 };
 
 /**
@@ -101,6 +123,12 @@ export type AreaSearchParams = {
 export async function searchVacantHotelsByArea(
   params: AreaSearchParams
 ): Promise<HotelResult[]> {
+  return (await searchVacantHotelsByAreaWithTotal(params)).hotels;
+}
+
+export async function searchVacantHotelsByAreaWithTotal(
+  params: AreaSearchParams
+): Promise<SearchResult> {
   return requestVacantHotels(
     {
       latitude: String(params.areaLat),
@@ -113,7 +141,8 @@ export async function searchVacantHotelsByArea(
     params.guests,
     params.filters,
     params.homeLat,
-    params.homeLng
+    params.homeLng,
+    params.order
   );
 }
 
@@ -124,8 +153,9 @@ async function requestVacantHotels(
   guests: GuestCounts | undefined,
   filters: SearchFilters | undefined,
   homeLat: number,
-  homeLng: number
-): Promise<HotelResult[]> {
+  homeLng: number,
+  order: PriceOrder = "asc"
+): Promise<SearchResult> {
   const applicationId = process.env.RAKUTEN_APPLICATION_ID;
   const accessKey = process.env.RAKUTEN_ACCESS_KEY;
   const affiliateId = process.env.RAKUTEN_AFFILIATE_ID;
@@ -153,6 +183,10 @@ async function requestVacantHotels(
     infantWithBNum: String(infantNum), // 幼児(布団のみ)。MVPでの代表的な扱い
     roomNum: String(roomNum),
     hits: "30",
+    // 2026-12-04: 並び順を指定しないと楽天の標準順の30件しか取れず、その中で
+    // 安い順に並べ替えても本当の最安値にならなかった(大阪市周辺の実測で
+    // 全314件中の最安¥3,400に対し、表示される最安は¥9,200)。
+    sort: order === "desc" ? "-roomCharge" : "+roomCharge",
     ...areaOrLocationParams,
   });
 
@@ -192,10 +226,10 @@ async function requestVacantHotels(
   // 1回だけ短い間隔をおいて再試行する(2026-08-13、広告経由の流入増を見込んだ改善。
   // 神奈川・沖縄など特集ページの一部エリアが取得失敗する事象が過去に発生していた)。
   // 403等クライアントエラー(設定不備)はリトライしても無駄なため即座に投げる。
-  const data = await fetchWithRetry(requestUrl, requestHeaders);
+  const { data, fetchedAt } = await fetchWithRetry(requestUrl, requestHeaders);
 
   if (!data.hotels) {
-    return [];
+    return { hotels: [], totalCount: 0, fetchedAt };
   }
 
   // 「お誕生日プラン」「70歳以上+今年の干支+当日誕生日」等、極めて限定的な条件
@@ -269,6 +303,10 @@ async function requestVacantHotels(
         ),
         reviewAverage: basic.reviewAverage,
         reviewCount: basic.reviewCount ?? null,
+        roomName: roomBasicEntry?.roomBasicInfo?.roomName || undefined,
+        sharedOrRestricted: SHARED_OR_RESTRICTED_PATTERN.test(
+          `${roomLabel} ${basic.hotelName}`
+        ),
         distanceKm: haversineDistanceKm(
           homeLat,
           homeLng,
@@ -279,7 +317,11 @@ async function requestVacantHotels(
     })
     .filter((r: HotelResult | null): r is HotelResult => r !== null);
 
-  return results;
+  return {
+    hotels: results,
+    totalCount: Number(data.pagingInfo?.recordCount ?? results.length),
+    fetchedAt,
+  };
 }
 
 /**
@@ -292,7 +334,7 @@ async function fetchWithRetry(
   headers: Record<string, string>,
   retriesLeft = 2,
   rateLimitRetriesLeft = 3
-): Promise<any> {
+): Promise<{ data: any; fetchedAt: Date }> {
   let res: Response;
   try {
     res = await fetch(url, { headers });
@@ -337,12 +379,18 @@ async function fetchWithRetry(
       // JSONで無ければそのまま下のthrowに進む
     }
     if (res.status === 404 && errorCode === "not_found") {
-      return {};
+      return { data: {}, fetchedAt: responseDate(res) };
     }
     throw new Error(`Rakuten API error (${res.status}): ${body}`);
   }
 
-  return res.json();
+  return { data: await res.json(), fetchedAt: responseDate(res) };
+}
+
+/** 応答のDateヘッダー。キャッシュから返る応答は取得当時の値が残る */
+function responseDate(res: Response): Date {
+  const parsed = Date.parse(res.headers.get("date") ?? "");
+  return Number.isNaN(parsed) ? new Date() : new Date(parsed);
 }
 
 function sleep(ms: number): Promise<void> {

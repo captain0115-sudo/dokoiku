@@ -15,34 +15,19 @@ export default function AgodaCompareLink({
   href: string;
   areaName: string;
   cityName: string;
-  /** 一覧の上(見出し直下)か下か。GA4で位置別のクリックを比べるために送る(2026-10-06) */
-  position: "top" | "bottom";
+  /** 一覧の上・途中・下のどこか。GA4で位置別のクリックを比べるために送る(2026-10-06) */
+  position: "top" | "inline" | "bottom";
 }) {
   const onClick = () =>
     sendGAEvent("event", "agoda_click", { area: areaName, position });
 
-  // 2026-10-06: 一覧最下部の小さな文字リンクだけでは見落とされる(オーナー指摘)ため、
-  // 見出し直下にも置き、下側はボタン調にした。
-  if (position === "top") {
-    return (
-      <p className="px-5 py-2 border-b border-line bg-bg text-xs font-body text-sub">
-        <span className="font-mono text-[10px] mr-1">【PR】</span>
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer sponsored"
-          onClick={onClick}
-          className="text-ink underline underline-offset-2 hover:text-accent"
-        >
-          同じ日程で{cityName}周辺の宿をアゴダでも比較する →
-        </a>
-      </p>
-    );
-  }
-
+  // 2026-12-04: 直近28日でagoda_clickが0件だった。上の小さな文字リンクは
+  // 気づかれにくいため、どの位置もボタン調にし、一覧の途中にも置く。
   return (
-    <div className="px-5 py-4 border-t border-line bg-bg">
-      <p className="text-sub text-[10px] font-mono mb-2">【PR】他の予約サイトとも比較</p>
+    <div className="px-5 py-3 border-y border-line bg-bg">
+      <p className="text-sub text-[10px] font-mono mb-2">
+        【PR】予約サイトで料金が違うことがあります
+      </p>
       <a
         href={href}
         target="_blank"

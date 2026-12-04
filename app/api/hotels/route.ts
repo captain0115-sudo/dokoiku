@@ -125,6 +125,7 @@ export async function GET(req: NextRequest) {
             homeLng: geo?.lng ?? pref.lng,
             guests,
             filters,
+            order: sort,
           }).then(
             (hotels): HotelResult[] =>
               // どのエリアの検索で見つかったかをタグ付けしておく(グルーピング表示用)

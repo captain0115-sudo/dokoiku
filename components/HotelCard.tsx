@@ -92,6 +92,12 @@ export default function HotelCard({
               }`
             : "評価なし"}
         </p>
+        {/* 安い部屋はドミトリー・性別限定のことがあるため、予約前に分かるように出す */}
+        {hotel.roomName && (
+          <p className="text-sub text-[11px] font-body mt-1 line-clamp-2">
+            {hotel.roomName}
+          </p>
+        )}
         {/* 価格情報はモバイル幅ではここに折り返して表示 */}
         <div className="sm:hidden mt-2">
           <PriceBlock
