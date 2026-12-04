@@ -24,17 +24,17 @@ export default function Footer() {
         <div>
           <p className="text-sub text-xs font-mono mb-2">特集</p>
           <Link
-            href="/sportsday2026"
-            className="text-sub text-xs font-body underline hover:text-ink"
-          >
-            スポーツの日3連休(10/10〜12)空室ホテル特集
-          </Link>
-          <br />
-          <Link
             href="/newyear2027"
             className="text-sub text-xs font-body underline hover:text-ink"
           >
             年末年始(12/30〜1/1)空室ホテル特集
+          </Link>
+          <br />
+          <Link
+            href="/seijin2027"
+            className="text-sub text-xs font-body underline hover:text-ink"
+          >
+            成人の日3連休(1/9〜1/11)空室ホテル特集
           </Link>
         </div>
 

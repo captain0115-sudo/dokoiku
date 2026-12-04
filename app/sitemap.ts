@@ -24,24 +24,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      // 季節特集: スポーツの日3連休(10/10〜12)。シルバーウィークが終わる
-      // 前に事前公開し、Googleのクロール・インデックスに猶予を持たせる
-      // (2026-09-20追加)。2026-09-25、シルバーウィーク終了(9/23)を受けて
-      // /silverweek2026をsitemapのこのエントリから外し、主役をこちらに交代
-      // (過去のobon2026→silverweek2026切り替えと同じ運用。/silverweek2026自体は
-      // ページとして残置、内部リンクのみ外す)。次は10/12を過ぎたら、この
-      // エントリを外して次の季節特集に切り替えること。
-      url: `${baseUrl}/sportsday2026`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.8,
-    },
-    {
       // 季節特集: 年末年始(12/30〜1/1)。成長戦略(年末年始特集を10月中に作成・公開)
       // に基づき、繁忙期より前に公開してGoogleのクロール・インデックスに猶予を
       // 持たせる狙い(2026-10-08追加)。スポーツの日特集(10/12終了)が過ぎたら、
       // 上のエントリをこちらに交代し、トップページ・Footerの導線もこちらに切り替える。
       url: `${baseUrl}/newyear2027`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.8,
+    },
+    {
+      // 季節特集: 成人の日3連休(1/9〜1/11)。年末年始の次(2026-12-04追加)。
+      url: `${baseUrl}/seijin2027`,
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 0.7,
