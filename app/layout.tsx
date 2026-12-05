@@ -112,6 +112,11 @@ export default function RootLayout({
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        {/* 広告表示(2026-12-06追加)。消費者庁の運用基準は、末尾・小さい・薄い表示を
+            分かりにくい例に挙げているため、フッターだけでなく全ページの先頭にも出す */}
+        <p className="bg-surface border-b border-line px-4 py-2 text-center text-sm text-ink font-body">
+          【PR】当サイトはアフィリエイト広告を利用しています
+        </p>
         <div className="flex-1">{children}</div>
         <Footer />
         {/* Vercelホスティング標準のアクセス解析。追加のIDや環境変数設定は不要 */}
