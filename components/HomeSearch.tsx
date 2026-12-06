@@ -7,7 +7,7 @@ import SearchForm, { SearchValues } from "@/components/SearchForm";
 import HotelList from "@/components/HotelList";
 import HotelListSkeleton from "@/components/HotelListSkeleton";
 import type { HotelResult } from "@/lib/rakuten";
-import { nightsBetween } from "@/lib/dates";
+import { nightsBetween, resolvePastDateRange, todayJst } from "@/lib/dates";
 import { regionKeyForPrefecture, type RegionKey } from "@/lib/prefectures";
 import type { TravelBand } from "@/lib/distanceBands";
 import { resolveAbVariant } from "@/lib/abTest";
@@ -29,8 +29,17 @@ export default function HomeSearch() {
     prefillBandParam === "shortTrip" || prefillBandParam === "farTrip"
       ? prefillBandParam
       : undefined;
-  const prefillCheckin = searchParams.get("checkin") ?? undefined;
-  const prefillCheckout = searchParams.get("checkout") ?? undefined;
+  // 保存されたURLや検索結果に残った古いリンクは、日付が過ぎていることがある。
+  // そのまま自動検索すると全件エラーになるため、泊数を保って今日からに置き換える。
+  const rawCheckin = searchParams.get("checkin") ?? undefined;
+  const rawCheckout = searchParams.get("checkout") ?? undefined;
+  const prefillStale = Boolean(rawCheckin && rawCheckout && rawCheckin < todayJst());
+  const prefillDates =
+    rawCheckin && rawCheckout
+      ? resolvePastDateRange(rawCheckin, rawCheckout)
+      : undefined;
+  const prefillCheckin = prefillDates?.checkinDate ?? rawCheckin;
+  const prefillCheckout = prefillDates?.checkoutDate ?? rawCheckout;
   const prefillMode = prefillRegion ? "region" : prefillBand ? "band" : undefined;
   const prefillMaxChargeParam = searchParams.get("maxCharge");
   const prefillMaxCharge = prefillMaxChargeParam
@@ -147,6 +156,11 @@ export default function HomeSearch() {
   return (
     <>
       <div id="search-form">
+        {prefillStale && (
+          <p className="text-ink font-body text-sm bg-accentSoft border border-line rounded-xl px-4 py-3 mb-3">
+            リンクの日付は過ぎているため、今日からの日付に置き換えました。
+          </p>
+        )}
         <SearchForm
           // 「こんな時に」カードは同一ページ("/")内でクエリだけ変えて遷移するため、
           // keyを付けないとReactがコンポーネントを再マウントせず、useStateの初期値

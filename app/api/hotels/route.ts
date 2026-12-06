@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { geocodeAddress } from "@/lib/geocode";
 import { searchVacantHotelsByArea, HotelResult } from "@/lib/rakuten";
 import { runWithConcurrencyLimit } from "@/lib/concurrency";
+import { searchDateError } from "@/lib/dates";
 import {
   prefecturesInBand,
   defaultPrefectures,
@@ -49,6 +50,11 @@ export async function GET(req: NextRequest) {
       { error: "checkinDate, checkoutDate は必須です" },
       { status: 400 }
     );
+  }
+
+  const dateError = searchDateError(checkinDate, checkoutDate);
+  if (dateError) {
+    return NextResponse.json({ error: dateError }, { status: 400 });
   }
 
   // region指定検索(都道府県・地方名で絞り込み)は「自宅からの距離」を使わないため、

@@ -5,7 +5,7 @@ import { track } from "@vercel/analytics";
 import { sendGAEvent } from "@next/third-parties/google";
 import { REGION_LABELS, RegionKey } from "@/lib/prefectures";
 import { BAND_LABELS, BAND_HINTS, TravelBand } from "@/lib/distanceBands";
-import { tonightRange, tomorrowRange, thisWeekendRange, DateRange } from "@/lib/dates";
+import { tonightRange, tomorrowRange, thisWeekendRange, todayJst, DateRange } from "@/lib/dates";
 import { getAbVariantLabel } from "@/lib/abTest";
 
 export type RangeMode = "none" | "band" | "region";
@@ -206,6 +206,7 @@ export default function SearchForm({
         <input
           type="date"
           required
+          min={todayJst()}
           value={checkinDate}
           onChange={(e) => {
             setCheckinDate(e.target.value);
@@ -219,6 +220,7 @@ export default function SearchForm({
         <input
           type="date"
           required
+          min={checkinDate || todayJst()}
           value={checkoutDate}
           onChange={(e) => {
             setCheckoutDate(e.target.value);

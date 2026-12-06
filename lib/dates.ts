@@ -51,6 +51,35 @@ export function formatJstDateTime(at: Date): string {
 
 export type DateRange = { checkinDate: string; checkoutDate: string };
 
+/** 今日の日付(JST)。"YYYY-MM-DD" */
+export function todayJst(now = new Date()): string {
+  return toDateString(toJstShifted(now));
+}
+
+/**
+ * 空室検索に使えない日付なら、利用者向けの理由を返す。使える場合はnull。
+ * 過ぎた日付を楽天APIに送ると「specify valid checkinDate」で全エリアが失敗する
+ * (2026-12-06、本番ログで確認)。
+ */
+export function searchDateError(
+  checkinDate: string,
+  checkoutDate: string,
+  now = new Date()
+): string | null {
+  const isDate = (s: string) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
+  if (!isDate(checkinDate) || !isDate(checkoutDate)) {
+    return "日付の形式が正しくありません。日付を選び直してください";
+  }
+  if (checkinDate < todayJst(now)) {
+    return "チェックイン日が過ぎています。日付を選び直してください";
+  }
+  if (checkoutDate <= checkinDate) {
+    return "チェックアウト日はチェックイン日より後の日にしてください";
+  }
+  return null;
+}
+
 /** チェックイン・チェックアウト日から宿泊数(泊)を計算する */
 export function nightsBetween(checkinDate: string, checkoutDate: string): number {
   const checkin = new Date(checkinDate);
