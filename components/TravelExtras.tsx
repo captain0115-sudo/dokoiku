@@ -87,10 +87,10 @@ export default function TravelExtras({
 
   return (
     <aside className="mb-8 rounded-2xl border border-line bg-surface p-4">
-      <p className="font-body font-semibold text-sm text-ink mb-2">
+      <p className="font-body font-semibold text-sm text-ink mb-3">
         【PR】旅の移動手段もあわせて確認
       </p>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-wrap gap-2">
         {offers.map((o) => (
           <li key={o.kind}>
             <a
@@ -100,9 +100,9 @@ export default function TravelExtras({
               onClick={() =>
                 sendGAEvent("event", "transport_click", { kind: o.kind, page })
               }
-              className="text-accent text-xs font-body underline"
+              className="pill-button pill-button-inactive inline-flex items-center gap-1 !px-4 !py-2 text-xs font-mono font-semibold"
             >
-              {o.text}
+              {o.text} →
             </a>
             {/* A8の表示計測画像 */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
