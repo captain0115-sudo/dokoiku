@@ -30,13 +30,18 @@ export default function SaleNoticeLink({
       target="_blank"
       rel="noopener noreferrer sponsored nofollow"
       onClick={() => sendGAEvent("event", "sale_click", { page })}
-      className="block mb-6 rounded-2xl border border-line bg-surface px-4 py-3 hover:border-accent hover:bg-accentSoft transition"
+      className="flex items-center gap-3 mb-6 rounded-2xl border border-accent/30 bg-accentSoft px-4 py-3 hover:border-accent transition"
     >
-      <span className="block font-body font-semibold text-sm text-ink">
-        【PR】{name} 開催中 →
+      <span className="pill-button pill-button-active shrink-0 !px-3 !py-1.5 text-xs font-semibold">
+        【PR】開催中
       </span>
-      <span className="block text-sub text-xs font-body mt-1 leading-relaxed">
-        予約は{endsLabel}まで。割引・クーポン・ポイントには条件があるため、楽天トラベルのページで確認してください。
+      <span className="min-w-0 flex-1">
+        <span className="block font-body font-semibold text-sm text-ink">
+          {name} →
+        </span>
+        <span className="block text-sub text-xs font-body mt-1 leading-relaxed">
+          予約は{endsLabel}まで。割引・クーポン・ポイントには条件があるため、楽天トラベルのページで確認してください。
+        </span>
       </span>
     </a>
   );
