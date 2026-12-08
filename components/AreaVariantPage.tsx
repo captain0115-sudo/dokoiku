@@ -312,6 +312,14 @@ export default async function AreaVariantPage({ code, variant }: Props) {
         fetchedAt={fetchedAt}
       />
 
+      {/* 2026-12-09: 従来はページ最下部(宿一覧・主要CTAの後)のみに配置しており、
+          agoda_click/transport_clickとも28日間0件が続いていた。到達率を上げるため
+          宿一覧より前に移動(文言・リンク先・計測コードは変更しない)。 */}
+      <TravelExtras
+        prefCode={pref.middleClassCode}
+        page={`area:${pref.middleClassCode}${variant.pathSuffix}`}
+      />
+
       {fetchFailed && (
         <div className="border border-red-200 bg-red-50 rounded-xl p-4 text-red-600 text-sm font-body mb-8">
           現在、空室情報の取得に失敗しています。しばらくしてから再度アクセスしてください。
@@ -369,11 +377,6 @@ export default async function AreaVariantPage({ code, variant }: Props) {
         </Link>
         <ShareButtons url={pageUrl} text={`${heading} | どこいく`} />
       </div>
-
-      <TravelExtras
-        prefCode={pref.middleClassCode}
-        page={`area:${pref.middleClassCode}${variant.pathSuffix}`}
-      />
 
       <p className="text-sub font-body text-sm leading-relaxed mb-10">
         {pref.catchphrase}が魅力の{pref.name}

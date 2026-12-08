@@ -246,6 +246,10 @@ export default async function OnsenAreaPage({ slug }: { slug: string }) {
         priceNote={PRICE_NOTE}
       />
 
+      {/* 2026-12-09: ページ最下部(宿一覧・主要CTAの後)のみの配置だと到達率が低いため、
+          宿一覧より前に移動(文言・リンク先・計測コードは変更しない)。 */}
+      <TravelExtras prefCode={area.prefCode} page={`onsen:${area.slug}`} />
+
       {fetchFailed && (
         <div className="border border-red-200 bg-red-50 rounded-xl p-4 text-red-600 text-sm font-body mb-8">
           現在、空室情報の取得に失敗しています。しばらくしてから再度アクセスしてください。
@@ -296,8 +300,6 @@ export default async function OnsenAreaPage({ slug }: { slug: string }) {
           </a>
         </p>
       )}
-
-      <TravelExtras prefCode={area.prefCode} page={`onsen:${area.slug}`} />
 
       <section className="mb-10">
         <h2 className="font-display font-bold text-ink text-base mb-3">
