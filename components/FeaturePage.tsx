@@ -185,6 +185,12 @@ export default async function FeaturePage({ feature }: { feature: Feature }) {
         )}
       </p>
 
+      {feature.extraNote && (
+        <p className="text-sub font-body text-sm leading-relaxed mb-6">
+          {feature.extraNote}
+        </p>
+      )}
+
       <SaleNotice page={feature.slug} />
 
       <div className="mb-10 flex flex-wrap items-center gap-3">

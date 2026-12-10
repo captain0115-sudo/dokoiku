@@ -16,6 +16,11 @@ export type Feature = {
   codes: string[];
   /** 本文で使う県名の並び */
   areaNames: string;
+  /**
+   * 本文に追加する補足(任意)。特定の日程を断定しない一般的な季節の説明等に使う
+   * (2026-12-11追加、営業戦略#6の卒業旅行の切り口向け)。
+   */
+  extraNote?: string;
 };
 
 export const FEATURES = {
@@ -28,6 +33,20 @@ export const FEATURES = {
     shortPeriod: "2027年3月20日〜22日、春分の日の3連休の2泊",
     codes: ["kyoto", "ishikawa", "ehime", "nagasaki", "kagoshima", "miyagi"],
     areaNames: "京都・石川・愛媛・長崎・鹿児島・宮城",
+  },
+  kenkoku2027: {
+    slug: "kenkoku2027",
+    title: "建国記念の日(2/11)空室ホテル特集",
+    checkinDate: "2027-02-11",
+    checkoutDate: "2027-02-12",
+    // 建国記念の日は「国民の祝日に関する法律」で2月11日固定(年による移動なし)。
+    // 2027年は木曜のため3連休にはならず、1泊の日程として扱う(2026-12-11追加)。
+    periodLabel: "2027年2月11日(木・建国記念の日)の1泊",
+    shortPeriod: "2027年2月11日、建国記念の日の1泊",
+    codes: ["iwate", "ibaraki", "fukui", "nara", "okayama", "saga"],
+    areaNames: "岩手・茨城・福井・奈良・岡山・佐賀",
+    extraNote:
+      "2月下旬は学校の卒業シーズンとも重なり、卒業旅行の計画を立て始める時期でもあります。ご自身の日程が決まったら、下の検索フォームで人数・日付を変えて空室を探してみてください。",
   },
 } satisfies Record<string, Feature>;
 

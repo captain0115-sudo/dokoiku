@@ -50,6 +50,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      // 季節特集: 建国記念の日(2/11)。営業戦略#6(2月の旅行需要・卒業旅行の切り口、
+      // 2026-12-11追加)。2027年は木曜で3連休にならないため1泊の日程。
+      url: `${baseUrl}/kenkoku2027`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.7,
+    },
+    {
       url: `${baseUrl}/privacy`,
       lastModified: new Date(),
       changeFrequency: "yearly",
