@@ -42,7 +42,8 @@ export const ONSEN_AREAS: OnsenArea[] = [
   // 道後は松山市中心部に近いため、半径を絞って温泉街の周辺だけにする
   { slug: "dogo", name: "道後温泉", prefCode: "ehime", lat: 33.8517, lng: 132.7867, radiusKm: 1.2, agodaCityId: 18809, agodaCityName: "松山", official: { name: "道後温泉の公衆浴場(指定管理者の公式サイト)", url: "https://dogo.jp/" } },
   { slug: "yufuin", name: "由布院温泉", prefCode: "oita", lat: 33.2668, lng: 131.3647, radiusKm: 3, agodaCityId: 106058, agodaCityName: "由布", official: { name: "由布市まちづくり観光局", url: "https://yufuin.gr.jp/" } },
-  { slug: "beppu", name: "別府温泉", prefCode: "oita", lat: 33.28, lng: 131.5054, radiusKm: 3, agodaCityId: 144, agodaCityName: "別府", official: { name: "別府市公式観光情報サイト", url: "https://beppu-tourism.com/" } },
+  // 別府は編集部(堀口様)より12/11に、正式名称「別府市公式観光情報Webサイト『別府たび』」への修正依頼を受け対応(2026-12-12)
+  { slug: "beppu", name: "別府温泉", prefCode: "oita", lat: 33.28, lng: 131.5054, radiusKm: 3, agodaCityId: 144, agodaCityName: "別府", official: { name: "別府市公式観光情報Webサイト『別府たび』", url: "https://beppu-tourism.com/" } },
 ];
 
 export function findOnsenArea(slug: string): OnsenArea | undefined {
