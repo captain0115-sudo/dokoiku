@@ -17,6 +17,7 @@ import {
   searchCenterName,
   REGION_LABELS,
   type RegionKey,
+  type Prefecture,
 } from "@/lib/prefectures";
 import {
   searchVacantHotelsByAreaWithTotal,
@@ -35,6 +36,22 @@ const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dokoiku.tokyo";
 
 const LIST_SIZE = 15;
+
+/**
+ * 関連都道府県リンクの試験実装(2026-12-23、社長室の研究ノート
+ * 「経営と営業の研究ノート」2026-12-22の提案に基づく)。
+ * 既存の「地方の他の都道府県」セクション(regionKeyが同じ県、最大3件)に加えて、
+ * (a)地理的に隣接しているが地方区分(lib/prefectures.tsのregion)が異なるため
+ * 上記セクションに出てこない県、かつ(b)実際の最安値を併記して比較できる県を
+ * 少数(最大2件)だけ本文中に追加する。全都道府県に展開する前の試験のため、
+ * 対象は静岡県・長野県の週末(main)バリエーションのみに限定する。
+ * 価格は必ずloadAreaで実際に取得した値を使い、取得に失敗した県は表示しない
+ * (架空の価格を作らない)。
+ */
+const PILOT_RELATED_PREFECTURE_CODES: Record<string, string[]> = {
+  shizuoka: ["yamanashi", "nagano"],
+  nagano: ["shizuoka", "gifu"],
+};
 
 /**
  * 空室の取得。generateMetadata(説明文の最安値)とページ本体で同じ結果を使うため、
@@ -138,6 +155,34 @@ export default async function AreaVariantPage({ code, variant }: Props) {
 
   const { checkinDate, checkoutDate, fetchFailed, totalCount, fetchedAt } = data;
   const hotels = data.hotels.slice(0, LIST_SIZE);
+
+  // 関連都道府県リンクの試験実装(上記PILOT_RELATED_PREFECTURE_CODES参照)。
+  // 対象の2県のみ、実際の最安値を併記した比較リンクを生成する。
+  const cheapestOf = (list: HotelResult[]) =>
+    list.find((h) => !h.sharedOrRestricted)?.hotelMinCharge ?? null;
+  const pilotTargetCodes =
+    variant.key === "weekend"
+      ? PILOT_RELATED_PREFECTURE_CODES[pref.middleClassCode] ?? []
+      : [];
+  const pilotRelatedPrefectures =
+    pilotTargetCodes.length > 0
+      ? (
+          await Promise.all(
+            pilotTargetCodes.map(async (targetCode) => {
+              const targetPref = findPrefecture(targetCode);
+              if (!targetPref) return null;
+              const targetData = await loadArea(targetCode, variant.key);
+              if (!targetData || targetData.fetchFailed) return null;
+              const targetCheapest = cheapestOf(targetData.hotels);
+              if (targetCheapest == null) return null;
+              return { pref: targetPref, cheapest: targetCheapest };
+            })
+          )
+        ).filter(
+          (v): v is { pref: Prefecture; cheapest: number } => v != null
+        )
+      : [];
+  const ownCheapest = cheapestOf(data.hotels);
   const nights = nightsBetween(checkinDate, checkoutDate);
   const agodaSearch = {
     middleClassCode: pref.middleClassCode,
@@ -441,6 +486,26 @@ export default async function AreaVariantPage({ code, variant }: Props) {
                 className="pill-button pill-button-inactive text-xs"
               >
                 {p.name}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {pilotRelatedPrefectures.length > 0 && ownCheapest != null && (
+        <section className="mb-10">
+          <h2 className="font-display font-bold text-ink text-base mb-3">
+            宿泊料金を比較する
+          </h2>
+          <div className="flex flex-col gap-2">
+            {pilotRelatedPrefectures.map((target) => (
+              <Link
+                key={target.pref.middleClassCode}
+                href={`/areas/${target.pref.middleClassCode}${variant.pathSuffix}`}
+                className="text-sub font-body text-xs sm:text-sm underline hover:text-ink"
+              >
+                {pref.name}(最安¥{ownCheapest.toLocaleString()}〜)と{target.pref.name}
+                (最安¥{target.cheapest.toLocaleString()}〜)の宿泊料金を比較する
               </Link>
             ))}
           </div>
