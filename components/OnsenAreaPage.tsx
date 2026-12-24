@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { cache, Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,17 +7,19 @@ import AreaSummary from "@/components/AreaSummary";
 import SaleNotice from "@/components/SaleNotice";
 import TravelExtras from "@/components/TravelExtras";
 import AreaHotelList from "@/components/AreaHotelList";
+import DatePriceTable, { type DatePrice } from "@/components/DatePriceTable";
 import AgodaCompareLink from "@/components/AgodaCompareLink";
 import ShareButtons from "@/components/ShareButtons";
 
 import { findPrefecture } from "@/lib/prefectures";
-import { findOnsenArea, ONSEN_AREAS } from "@/lib/onsenAreas";
+import { findOnsenArea, ONSEN_AREAS, type OnsenArea } from "@/lib/onsenAreas";
 import {
   searchVacantHotelsByAreaWithTotal,
   type HotelResult,
 } from "@/lib/rakuten";
 import {
   thisWeekendRange,
+  upcomingNights,
   nightsBetween,
   formatMonthDay,
   formatJstDateTime,
@@ -34,6 +36,65 @@ const PRICE_NOTE = "大人2名1室の合計";
 /** APIの応答に半径の外の施設が混じることがあるため、表示前に許容する誤差(km) */
 const RADIUS_TOLERANCE_KM = 0.3;
 
+/** 日付別の最安値を出す日数(明日から) */
+const PRICE_DAYS = 7;
+/**
+ * 楽天APIのレート制限(429)を避けるため、1日分ずつ間隔を空けて取得する
+ * (2026-12-24の実測: 同時2件・間隔なしでは429で10〜18秒かかり、欠ける日が出た)。
+ */
+const PRICE_INTERVAL_MS = 1000;
+/** これより速い応答はキャッシュから返ったとみなし、間隔を空けない */
+const CACHED_RESPONSE_MS = 40;
+
+function searchOnsen(area: OnsenArea, checkinDate: string, checkoutDate: string) {
+  return searchVacantHotelsByAreaWithTotal({
+    checkinDate,
+    checkoutDate,
+    areaLat: area.lat,
+    areaLng: area.lng,
+    homeLat: area.lat,
+    homeLng: area.lng,
+    guests: { adults: ADULTS },
+    filters: { onsen: true },
+    searchRadiusKm: area.radiusKm,
+  });
+}
+
+function withinRange(area: OnsenArea, hotels: HotelResult[]) {
+  return hotels.filter((h) => h.distanceKm <= area.radiusKm + RADIUS_TOLERANCE_KM);
+}
+
+async function loadDatePrices(area: OnsenArea): Promise<DatePrice[]> {
+  const prices: DatePrice[] = [];
+  for (const { checkinDate, checkoutDate } of upcomingNights(PRICE_DAYS)) {
+    const startedAt = Date.now();
+    try {
+      const result = await searchOnsen(area, checkinDate, checkoutDate);
+      const open = withinRange(area, result.hotels)
+        .filter((h) => !h.sharedOrRestricted)
+        .sort((x, y) => x.hotelMinCharge - y.hotelMinCharge);
+      prices.push({ checkinDate, cheapest: open[0] ?? null, fetchedAt: result.fetchedAt });
+    } catch {
+      prices.push({ checkinDate, failed: true });
+    }
+    if (Date.now() - startedAt > CACHED_RESPONSE_MS) {
+      await new Promise((resolve) => setTimeout(resolve, PRICE_INTERVAL_MS));
+    }
+  }
+  return prices;
+}
+
+/** 取得に数秒かかることがあるため、ページ本体とは別に後から差し込む */
+async function OnsenDatePrices({ area }: { area: OnsenArea }) {
+  return (
+    <DatePriceTable
+      areaName={area.name}
+      dates={await loadDatePrices(area)}
+      priceNote={PRICE_NOTE}
+    />
+  );
+}
+
 const loadOnsen = cache(async (slug: string) => {
   const area = findOnsenArea(slug);
   if (!area) return null;
@@ -45,20 +106,8 @@ const loadOnsen = cache(async (slug: string) => {
   let fetchFailed = false;
 
   try {
-    const result = await searchVacantHotelsByAreaWithTotal({
-      checkinDate,
-      checkoutDate,
-      areaLat: area.lat,
-      areaLng: area.lng,
-      homeLat: area.lat,
-      homeLng: area.lng,
-      guests: { adults: ADULTS },
-      filters: { onsen: true },
-      searchRadiusKm: area.radiusKm,
-    });
-    const inRange = result.hotels.filter(
-      (h) => h.distanceKm <= area.radiusKm + RADIUS_TOLERANCE_KM
-    );
+    const result = await searchOnsen(area, checkinDate, checkoutDate);
+    const inRange = withinRange(area, result.hotels);
     hotels = inRange.sort((a, b) => a.hotelMinCharge - b.hotelMinCharge);
     // 範囲外を除いた場合は、楽天側の件数が表示条件と一致しないため出さない
     totalCount = inRange.length === result.hotels.length ? result.totalCount : null;
@@ -74,14 +123,16 @@ export async function buildOnsenMetadata(slug: string): Promise<Metadata> {
   const area = findOnsenArea(slug);
   if (!area) return {};
 
-  const title = `${area.name}の宿 空室一覧｜今週末を2名料金の安い順 - どこいく`;
+  // 2026-12-24: 検索語の大半が「(温泉地名) 格安ホテル/旅館 安い/宿泊 安い」だったため、
+  // 「安い」「旅館・ホテル」と、このページで分かること(日付別の最安値)を入れた。
+  const title = `${area.name}の安い宿を探す｜旅館・ホテルの日付別最安値と空室 - どこいく`;
   const data = await loadOnsen(slug);
   const cheapest = data?.hotels.find((h) => !h.sharedOrRestricted);
   const lead =
     data && cheapest
       ? `${formatMonthDay(data.checkinDate)}泊は${PRICE_NOTE}¥${cheapest.hotelMinCharge.toLocaleString()}〜(${formatJstDateTime(data.fetchedAt)}時点)。`
       : "";
-  const description = `${lead}${area.name}の周辺(半径${area.radiusKm}km)で空室のある温泉宿を、価格が安い順に一覧表示。`;
+  const description = `${lead}${area.name}の周辺(半径${area.radiusKm}km)の温泉旅館・ホテルを、日付別の最安値と、今週末の安い順で比べられます。`;
 
   return {
     title,
@@ -104,7 +155,7 @@ export default async function OnsenAreaPage({ slug }: { slug: string }) {
   const hotels = data.hotels.slice(0, LIST_SIZE);
   const nights = nightsBetween(checkinDate, checkoutDate);
   const pageUrl = `${siteUrl}/onsen/${area.slug}`;
-  const heading = `${area.name}の宿 空室状況`;
+  const heading = `${area.name}の安い宿と空室状況`;
 
   const agodaSearch = {
     cityId: area.agodaCityId,
@@ -132,7 +183,7 @@ export default async function OnsenAreaPage({ slug }: { slug: string }) {
     },
     {
       q: "ほかの日程や人数で調べるには?",
-      a: "各宿の「楽天トラベルで空室を確認」から予約ページを開き、日付と人数を変更してください。このページは今週末の土曜日から1泊、大人2名の条件で表示しています。",
+      a: `明日から${PRICE_DAYS}日間は「日付別の最安値」で比べられます。それ以外の日程や人数は、各宿の「楽天トラベルで空室を確認」から予約ページを開き、日付と人数を変更してください。宿の一覧は今週末の土曜日から1泊、大人2名の条件で表示しています。`,
     },
   ];
 
@@ -245,6 +296,16 @@ export default async function OnsenAreaPage({ slug }: { slug: string }) {
         fetchedAt={fetchedAt}
         priceNote={PRICE_NOTE}
       />
+
+      <Suspense
+        fallback={
+          <p className="bg-surface border border-line rounded-2xl p-5 mb-6 text-sub font-body text-sm min-h-[420px]">
+            明日から{PRICE_DAYS}日間の最安値を確認しています…
+          </p>
+        }
+      >
+        <OnsenDatePrices area={area} />
+      </Suspense>
 
       {/* 2026-12-09: ページ最下部(宿一覧・主要CTAの後)のみの配置だと到達率が低いため、
           宿一覧より前に移動(文言・リンク先・計測コードは変更しない)。 */}

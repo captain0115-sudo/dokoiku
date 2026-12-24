@@ -89,6 +89,15 @@ export function nightsBetween(checkinDate: string, checkoutDate: string): number
   return nights > 0 ? nights : 1;
 }
 
+/** 明日から days 日分の、1泊ずつの日程 */
+export function upcomingNights(days: number, now = new Date()): DateRange[] {
+  const jstNow = toJstShifted(now);
+  return Array.from({ length: days }, (_, i) => ({
+    checkinDate: toDateString(addDays(jstNow, i + 1)),
+    checkoutDate: toDateString(addDays(jstNow, i + 2)),
+  }));
+}
+
 /** 今夜(今日チェックイン・翌日チェックアウト) */
 export function tonightRange(now = new Date()): DateRange {
   const jstNow = toJstShifted(now);
