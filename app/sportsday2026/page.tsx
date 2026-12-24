@@ -123,7 +123,7 @@ export default async function Sportsday2026Page() {
             item: {
               "@type": "LodgingBusiness",
               name: hotel.hotelName,
-              url: hotel.hotelInformationUrl,
+              url: `${pageUrl}#hotel-${hotel.hotelNo}`,
               image: hotel.hotelImageUrl,
               ...(hotel.reviewAverage != null && hotel.reviewCount != null
                 ? {
@@ -144,7 +144,7 @@ export default async function Sportsday2026Page() {
                 "@type": "Offer",
                 price: hotel.hotelMinCharge,
                 priceCurrency: "JPY",
-                url: hotel.planListUrl,
+                url: `${pageUrl}#hotel-${hotel.hotelNo}`,
                 availability: "https://schema.org/InStock",
               },
             },

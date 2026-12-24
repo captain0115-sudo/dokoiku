@@ -2,23 +2,25 @@
 
 import { useEffect, useState } from "react";
 import { sendGAEvent } from "@next/third-parties/google";
+import { useDecodedLink } from "@/components/useDecodedLink";
 
 // 期限の判定はブラウザで行う(静的生成やISRのHTMLが古いまま残っても、
 // 終了したセールが表示され続けないようにするため)。サーバーのHTMLには
-// <a>要素を出力しない(URL文字列はページのデータ部分に含まれる)。
+// <a>要素を出力しない(URLは変換した文字列で受け取る。lib/affiliateLink.ts)。
 export default function SaleNoticeLink({
-  href,
+  encodedUrl,
   name,
   endsAt,
   endsLabel,
   page,
 }: {
-  href: string;
+  encodedUrl: string;
   name: string;
   endsAt: string;
   endsLabel: string;
   page: string;
 }) {
+  const href = useDecodedLink(encodedUrl);
   const [active, setActive] = useState(false);
   useEffect(() => setActive(Date.now() < Date.parse(endsAt)), [endsAt]);
 

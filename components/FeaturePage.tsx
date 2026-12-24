@@ -126,7 +126,7 @@ export default async function FeaturePage({ feature }: { feature: Feature }) {
             item: {
               "@type": "LodgingBusiness",
               name: hotel.hotelName,
-              url: hotel.hotelInformationUrl,
+              url: `${pageUrl}#hotel-${hotel.hotelNo}`,
               image: hotel.hotelImageUrl,
               geo: {
                 "@type": "GeoCoordinates",
@@ -137,7 +137,7 @@ export default async function FeaturePage({ feature }: { feature: Feature }) {
                 "@type": "Offer",
                 price: hotel.hotelMinCharge,
                 priceCurrency: "JPY",
-                url: hotel.planListUrl,
+                url: `${pageUrl}#hotel-${hotel.hotelNo}`,
                 availability: "https://schema.org/InStock",
               },
             },

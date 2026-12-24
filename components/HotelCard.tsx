@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { track } from "@vercel/analytics";
 import { sendGAEvent } from "@next/third-parties/google";
+import { useDecodedLink } from "@/components/useDecodedLink";
 import type { HotelResult } from "@/lib/rakuten";
 
 export default function HotelCard({
@@ -45,13 +46,14 @@ export default function HotelCard({
   areaLabel?: string;
 }) {
   const total = hotel.hotelMinCharge * nights;
+  const href = useDecodedLink(hotel.encodedPlanUrl);
 
   return (
     <a
       id={`hotel-${hotel.hotelNo}`}
-      href={hotel.planListUrl}
+      href={href}
       target="_blank"
-      rel="noopener noreferrer sponsored"
+      rel="noopener noreferrer sponsored nofollow"
       onClick={() => {
         // 楽天への実際の送客(コンバージョンの最終ステップ)を計測する。
         // 個人情報は含めず、ホテル名・価格・距離帯など集計に必要な情報のみ送る。

@@ -262,7 +262,7 @@ export default async function AreaVariantPage({ code, variant }: Props) {
             item: {
               "@type": "LodgingBusiness",
               name: hotel.hotelName,
-              url: hotel.hotelInformationUrl,
+              url: `${pageUrl}#hotel-${hotel.hotelNo}`,
               image: hotel.hotelImageUrl,
               ...(hotel.reviewAverage != null && hotel.reviewCount != null
                 ? {
@@ -283,7 +283,7 @@ export default async function AreaVariantPage({ code, variant }: Props) {
                 "@type": "Offer",
                 price: hotel.hotelMinCharge,
                 priceCurrency: "JPY",
-                url: hotel.planListUrl,
+                url: `${pageUrl}#hotel-${hotel.hotelNo}`,
                 availability: "https://schema.org/InStock",
               },
             },

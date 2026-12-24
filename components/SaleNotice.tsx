@@ -1,3 +1,4 @@
+import { encodeLink } from "@/lib/affiliateLink";
 import SaleNoticeLink from "@/components/SaleNoticeLink";
 import { RAKUTEN_SALE, buildRakutenAffiliateUrl } from "@/lib/rakutenSale";
 
@@ -5,7 +6,7 @@ import { RAKUTEN_SALE, buildRakutenAffiliateUrl } from "@/lib/rakutenSale";
 export default function SaleNotice({ page }: { page: string }) {
   return (
     <SaleNoticeLink
-      href={buildRakutenAffiliateUrl(RAKUTEN_SALE.url)}
+      encodedUrl={encodeLink(buildRakutenAffiliateUrl(RAKUTEN_SALE.url))}
       name={RAKUTEN_SALE.name}
       endsAt={RAKUTEN_SALE.endsAt}
       endsLabel={RAKUTEN_SALE.endsLabel}

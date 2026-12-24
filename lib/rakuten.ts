@@ -1,3 +1,4 @@
+import { encodeLink } from "./affiliateLink";
 import { haversineDistanceKm } from "./distance";
 
 const RAKUTEN_ENDPOINT =
@@ -13,8 +14,8 @@ export type HotelResult = {
   latitude: number;
   longitude: number;
   hotelImageUrl: string;
-  hotelInformationUrl: string;
-  planListUrl: string; // チェックイン/チェックアウト・人数条件を反映したプラン一覧URL
+  /** 日程・人数を反映したプラン一覧URLを変換したもの(理由は lib/affiliateLink.ts) */
+  encodedPlanUrl: string;
   reviewAverage: number | null;
   reviewCount: number | null;
   distanceKm: number;
@@ -296,12 +297,13 @@ async function requestVacantHotels(
         latitude: basic.latitude,
         longitude: basic.longitude,
         hotelImageUrl: basic.hotelImageUrl,
-        hotelInformationUrl: basic.hotelInformationUrl,
-        planListUrl: buildPlanUrl(
-          basic.planListUrl || basic.hotelInformationUrl,
-          checkinDate,
-          checkoutDate,
-          guests
+        encodedPlanUrl: encodeLink(
+          buildPlanUrl(
+            basic.planListUrl || basic.hotelInformationUrl,
+            checkinDate,
+            checkoutDate,
+            guests
+          )
         ),
         reviewAverage: basic.reviewAverage,
         reviewCount: basic.reviewCount ?? null,
