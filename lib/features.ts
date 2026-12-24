@@ -48,6 +48,20 @@ export const FEATURES = {
     extraNote:
       "2月下旬は学校の卒業シーズンとも重なり、卒業旅行の計画を立て始める時期でもあります。ご自身の日程が決まったら、下の検索フォームで人数・日付を変えて空室を探してみてください。",
   },
+  gw2027: {
+    slug: "gw2027",
+    title: "ゴールデンウィーク(5/1〜5/3)空室ホテル特集",
+    checkinDate: "2027-05-01",
+    checkoutDate: "2027-05-03",
+    // 2027年は5/1(土)・5/2(日)と、5/3〜5/5の祝日で5連休になる(2026-12-24追加)。
+    periodLabel:
+      "2027年5月1日(土)〜5月3日(月・憲法記念日)、ゴールデンウィーク5連休の前半2泊",
+    shortPeriod: "2027年5月1日〜3日、ゴールデンウィーク前半の2泊",
+    codes: ["okinawa", "hokkaido", "nagano", "hiroshima", "fukuoka", "kanagawa"],
+    areaNames: "沖縄・北海道・長野・広島・福岡・神奈川",
+    extraNote:
+      "ゴールデンウィークは人気の宿から埋まっていきます。日程や人数が違う場合は、下の検索フォームで日付を変えて空室を探してみてください。",
+  },
 } satisfies Record<string, Feature>;
 
 export function findFeature(slug: string): Feature | undefined {

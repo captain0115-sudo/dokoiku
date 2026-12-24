@@ -51,6 +51,13 @@ export default function Footer() {
           >
             建国記念の日(2/11)空室ホテル特集
           </Link>
+          <br />
+          <Link
+            href="/gw2027"
+            className="text-sub text-xs font-body underline hover:text-ink"
+          >
+            ゴールデンウィーク(5/1〜5/3)空室ホテル特集
+          </Link>
         </div>
 
         <div>

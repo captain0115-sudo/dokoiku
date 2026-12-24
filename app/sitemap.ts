@@ -58,6 +58,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
+      // 季節特集: ゴールデンウィーク前半(5/1〜5/3)。検索エンジンに登録される時間を
+      // 見込み、予定(1/15まで)より前倒しで公開した(2026-12-24追加)。
+      url: `${baseUrl}/gw2027`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.8,
+    },
+    {
       url: `${baseUrl}/privacy`,
       lastModified: new Date(),
       changeFrequency: "yearly",
