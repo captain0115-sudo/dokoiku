@@ -36,10 +36,19 @@ export default function AgodaCompareLink({
 
   // 2026-12-04: 直近28日でagoda_clickが0件だった。上の小さな文字リンクは
   // 気づかれにくいため、どの位置もボタン調にし、一覧の途中にも置く。
+  // 2026-12-25: 配置変更(12/9)後のtransport_clickは増加したが、同じ期間agoda_clickは
+  // 28日間0件のまま。実機確認の結果、見出し文言がtext-[10px]の極小グレー文字で
+  // 「注意書き」に見えており、TravelExtras(【PR】旅の移動手段もあわせて確認、
+  // font-semibold text-sm)と比べて見出しとしての視認性が低いと判断した。
+  // 箱の構造・配置(top/inline/bottom)は変えず、見出しの文字サイズ・太さのみ
+  // TravelExtrasに揃える低リスクな変更にとどめる。
   return (
     <div className="px-5 py-3 border-y border-line bg-bg">
+      <p className="font-body font-semibold text-sm text-ink mb-2">
+        【PR】他の予約サイトの料金もチェック
+      </p>
       <p className="text-sub text-[10px] font-mono mb-2">
-        【PR】予約サイトで料金が違うことがあります
+        予約サイトで料金が違うことがあります
       </p>
       <a
         href={mounted ? url : undefined}
